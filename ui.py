@@ -418,7 +418,7 @@ function renderBuy(me){
    if(me.editions.indexOf(e[0])>=0) return;
    cards.push('<a class="card tilt ed '+e[2]+' rise" href="'+L[e[0]]+'" style="--d:'+(0.2+i*0.1).toFixed(1)+'s"><div class="shine"></div>'+
      '<div><div class="tag">Single edition</div><h2>'+e[1]+'</h2><p>'+e[3]+'</p></div>'+
-     '<div class="acts"><span class="btn dark">Buy this edition &rarr;</span></div></a>');});
+     '<div class="acts"><span class="btn dark">Buy on Gumroad &rarr;</span></div></a>');});
  box.innerHTML='<div style="grid-column:1/-1" class="eyebrow">Get more planners</div>'+cards.join('');
  TILT_INIT();
 }
