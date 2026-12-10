@@ -117,7 +117,7 @@ def db():
     """Open a connection, commit on success, roll back on error, always close."""
     url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
     if url:
-        conn = _PgConn(psycopg.connect(url, row_factory=dict_row))
+        conn = _PgConn(psycopg.connect(url, row_factory=dict_row, prepare_threshold=None))  # pooler-safe
     else:
         path = os.environ.get("DB_PATH", os.path.join(DATA_DIR, "app.db"))
         raw = sqlite3.connect(path)
