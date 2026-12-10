@@ -33,13 +33,13 @@ with open(os.path.join(HERE, "assets", "willness-logo.png"), "rb") as _fh:
     LOGO_SRC = "data:image/png;base64," + base64.b64encode(_fh.read()).decode("ascii")
 
 CSS = """
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Nunito:wght@400;600;800&display=swap');
 :root { --ink:#2b2b2b; --soft:#6b6b6b; --paper:#fffdf8; --line:#e4dccb; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin:0; font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif; font-size:17px;
   line-height:1.55; color:var(--ink); background:#f6f2ea; }
-h1,h2,h3,h4 { font-family:'Fraunces', Georgia, serif; line-height:1.2; margin:0 0 .4em; }
+h1,h2,h3,h4 { font-family:'Caveat Brush', 'Permanent Marker', Georgia, serif; line-height:1.2; margin:0 0 .4em; }
 h2 { font-size:2rem; color:var(--main); }
 h3 { font-size:1.3rem; }
 h4 { font-size:1.05rem; margin-top:1.2em; color:var(--main); }
@@ -53,10 +53,10 @@ a { color:var(--main); }
 .nav-logo { height:30px; width:auto; }
 .hero .kicker { letter-spacing:.14em; font-weight:800; font-size:.85rem; opacity:.9; }
 .hero h1 { font-size: clamp(2.6rem, 7vw, 4.4rem); margin:.2em 0 0; }
-.hero .year { font-family:'Fraunces', Georgia, serif; font-weight:800; font-size: clamp(3rem, 9vw, 5.4rem); line-height:1; }
+.hero .year { font-family:'Caveat Brush', 'Permanent Marker', Georgia, serif; font-weight:400; font-size: clamp(3.4rem, 10vw, 6.4rem); line-height:1; }
 .badge { display:inline-block; background:#fff; color:var(--main); font-weight:800; padding:6px 18px; border-radius:999px; margin-top:10px; }
 .hero svg { display:block; margin:14px auto 0; }
-.hero .quote { font-family:'Fraunces', Georgia, serif; font-style:italic; font-size:1.25rem; margin-top:18px; opacity:.97; }
+.hero .quote { font-family:'Caveat Brush', 'Permanent Marker', Georgia, serif; font-style:italic; font-size:1.25rem; margin-top:18px; opacity:.97; }
 .topnav { position:sticky; top:0; z-index:10; background:#fff; border-bottom:4px solid var(--main);
   display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; padding:6px 14px; font-weight:800; font-size:.92rem; box-shadow:0 4px 14px rgba(0,0,0,.06); }
 .topnav label { font-size:.92rem; }
@@ -69,7 +69,7 @@ main { max-width: 980px; margin: 0 auto; padding: 22px 18px 60px; }
 .card { background:var(--paper); border-radius:18px; padding:26px 24px; margin:0 0 26px; box-shadow:0 2px 0 var(--line), 0 10px 30px rgba(0,0,0,.05); }
 .stats { display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin:28px 18px 26px; position:relative; }
 .stat { background:#fff; border-radius:16px; padding:16px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,.08); }
-.stat b { display:block; font-family:'Fraunces', Georgia, serif; font-size:2rem; color:var(--main); }
+.stat b { display:block; font-family:'Caveat Brush', 'Permanent Marker', Georgia, serif; font-size:2rem; color:var(--main); }
 .stat span { color:var(--soft); font-weight:700; font-size:.9rem; }
 .legend { display:flex; gap:18px; flex-wrap:wrap; align-items:center; margin-top:10px; font-weight:700; }
 .tk { position:relative; white-space:nowrap; display:inline-flex; align-items:center; gap:8px; cursor:pointer; user-select:none; }
@@ -105,12 +105,12 @@ textarea.field { min-height:90px; resize:vertical; }
 details.more summary { cursor:pointer; font-weight:800; color:var(--main); }
 details.more p { margin:8px 0; }
 .weeks-list details.week { background:#fff; border-radius:16px; margin:0 0 14px; border:2px solid var(--line); overflow:hidden; scroll-margin-top:84px; }
-details.week > summary { cursor:pointer; list-style:none; padding:14px 18px; font-family:'Fraunces', Georgia, serif; font-weight:800; font-size:1.2rem; background:var(--tint); display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+details.week > summary { cursor:pointer; list-style:none; padding:14px 18px; font-family:'Caveat Brush', 'Permanent Marker', Georgia, serif; font-weight:800; font-size:1.2rem; background:var(--tint); display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
 details.week > summary::-webkit-details-marker { display:none; }
 details.week > summary::after { content:"▾"; margin-left:auto; color:var(--main); }
 details.week[open] > summary::after { content:"▴"; }
 .wbody { padding: 6px 18px 20px; }
-.quote-box { font-family:'Fraunces', Georgia, serif; font-style:italic; text-align:center; font-size:1.1rem; padding:12px 16px; border-radius:12px; background:var(--tint); margin:12px 0; }
+.quote-box { font-family:'Caveat Brush', 'Permanent Marker', Georgia, serif; font-style:italic; text-align:center; font-size:1.1rem; padding:12px 16px; border-radius:12px; background:var(--tint); margin:12px 0; }
 table.t { width:100%; border-collapse:collapse; font-size:.95rem; }
 table.t th { text-align:left; font-weight:800; color:var(--soft); font-size:.8rem; text-transform:uppercase; letter-spacing:.05em; padding:6px 4px; border-bottom:2px solid var(--line); }
 table.t td { padding:6px 4px; border-bottom:1px solid var(--line); vertical-align:middle; }
@@ -133,7 +133,7 @@ ul.groc li.gl .field { flex:1; }
 .notepad:hover { border-color: var(--main); }
 .notepad:focus { outline:none; border-color: var(--main); box-shadow: 0 0 0 4px var(--tint); }
 .notepad::placeholder { color:#9b9384; }
-.brand { font-family:'Fraunces', Georgia, serif; color:var(--main); font-size:1.1rem; margin-right:6px; }
+.brand { font-family:'Caveat Brush', 'Permanent Marker', Georgia, serif; color:var(--main); font-size:1.1rem; margin-right:6px; }
 .print-foot { display:none; }
 .foot { text-align:center; color:var(--soft); font-size:.9rem; margin-top:30px; }
 .noprint { }

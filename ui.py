@@ -4,79 +4,82 @@ Plain HTML/CSS/JS strings with no build step. Placeholders (__CSS__, __TILT__ ..
 replaced at render time so CSS braces never need escaping.
 """
 
-FONTS = ("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800"
-         "&family=Nunito:wght@400;600;800;900&display=swap")
+FONTS = ("https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Nunito:wght@400;600;800;900&display=swap")
 
 BASE_CSS = """
-:root{--ink:#0d0b18;--glass:rgba(255,255,255,.08);--line:rgba(255,255,255,.16);--txt:#f7f4ee;--mute:#b9b4c7;
-  --gold:#ffc94a;--r:28px;--shadow:0 30px 60px -28px rgba(0,0,0,.65)}
+:root{--paper:#fbf8f5;--ink:#1d1a22;--txt:#1d1a22;--mute:#6b6470;--glass:rgba(255,255,255,.62);
+  --line:rgba(40,20,30,.10);--accent:#e4451c;--accent2:#f08a24;--gold:#ffc94a;--r:28px;
+  --shadow:0 30px 60px -34px rgba(120,40,20,.28);--shine:rgba(255,120,60,.16)}
 *{box-sizing:border-box}
 html{font-size:16px} @media (min-width:2200px){html{font-size:22px}} @media (min-width:3200px){html{font-size:28px}}
 html.has-cursor, html.has-cursor *{cursor:none !important}
 html.has-cursor input, html.has-cursor select, html.has-cursor textarea{cursor:text !important}
-body{margin:0;min-height:100vh;font-family:Nunito,'Segoe UI',system-ui,sans-serif;color:var(--txt);background:var(--ink);
+body{margin:0;min-height:100vh;font-family:Nunito,'Segoe UI',system-ui,sans-serif;color:var(--txt);background:var(--paper);
   overflow-x:hidden;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;letter-spacing:-.01em;margin:0}
+h1,h2,h3{font-family:'Caveat Brush','Permanent Marker',Georgia,serif;font-weight:400;letter-spacing:.005em;margin:0;line-height:1.02}
 a{color:inherit}
-/* aurora background */
-.aurora{position:fixed;inset:-20%;z-index:-2;pointer-events:none;filter:blur(70px) saturate(1.2);opacity:.85}
-.aurora i{position:absolute;border-radius:50%;animation:drift 22s ease-in-out infinite alternate;mix-blend-mode:screen}
-.aurora i:nth-child(1){width:52vmax;height:52vmax;left:-8%;top:-12%;background:radial-gradient(circle,#ff9a3c 0%,transparent 65%)}
-.aurora i:nth-child(2){width:46vmax;height:46vmax;right:-10%;top:4%;background:radial-gradient(circle,#2fbf7a 0%,transparent 66%);animation-duration:27s}
-.aurora i:nth-child(3){width:50vmax;height:50vmax;left:22%;bottom:-24%;background:radial-gradient(circle,#e53935 0%,transparent 66%);animation-duration:31s}
-.aurora i:nth-child(4){width:30vmax;height:30vmax;right:18%;bottom:8%;background:radial-gradient(circle,#ffc94a 0%,transparent 70%);animation-duration:19s;opacity:.55}
-@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(6vw,-4vh,0) scale(1.12)}100%{transform:translate3d(-4vw,5vh,0) scale(.95)}}
-.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;
+/* soft orange and red light on white */
+.aurora{position:fixed;inset:-20%;z-index:-2;pointer-events:none;filter:blur(90px) saturate(1.15);opacity:.9}
+.aurora i{position:absolute;border-radius:50%;animation:drift 24s ease-in-out infinite alternate;mix-blend-mode:multiply}
+.aurora i:nth-child(1){width:50vmax;height:50vmax;left:-10%;top:-16%;background:radial-gradient(circle,rgba(255,150,70,.55) 0%,transparent 66%)}
+.aurora i:nth-child(2){width:44vmax;height:44vmax;right:-12%;top:2%;background:radial-gradient(circle,rgba(255,96,70,.42) 0%,transparent 66%);animation-duration:29s}
+.aurora i:nth-child(3){width:52vmax;height:52vmax;left:20%;bottom:-26%;background:radial-gradient(circle,rgba(230,50,40,.34) 0%,transparent 66%);animation-duration:33s}
+.aurora i:nth-child(4){width:28vmax;height:28vmax;right:16%;bottom:6%;background:radial-gradient(circle,rgba(255,200,120,.5) 0%,transparent 70%);animation-duration:21s}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(5vw,-3vh,0) scale(1.1)}100%{transform:translate3d(-4vw,4vh,0) scale(.96)}}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-/* header */
+/* header: transparent logo on a glossy dark card */
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:clamp(16px,2.4vw,30px) clamp(18px,4vw,64px)}
-.top .brand{padding:8px 18px 8px 8px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
-  backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
-.brand{display:flex;align-items:center;gap:14px}
-.brand img{height:clamp(54px,6vw,86px);background:#fff;border-radius:20px;padding:8px 14px;box-shadow:0 14px 30px -12px rgba(255,201,74,.6)}
-.brand .tag{font-weight:800;color:var(--mute);font-size:.9rem;letter-spacing:.14em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:16px}
+.brand .plate{position:relative;overflow:hidden;border-radius:22px;padding:10px 20px;
+  background:linear-gradient(160deg,#3a3440 0%,#18141d 48%,#0b0910 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.5),0 18px 34px -14px rgba(60,10,10,.55)}
+.brand .plate::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.08) 100%)}
+.brand img{display:block;height:clamp(46px,5vw,70px);width:auto;position:relative;z-index:1;filter:drop-shadow(0 4px 10px rgba(255,90,40,.35))}
+.brand .tag{font-weight:900;color:var(--accent);font-size:.82rem;letter-spacing:.16em;text-transform:uppercase}
+.brand .muted{color:var(--mute);font-weight:700}
 main{padding:0 clamp(18px,4vw,64px) 64px;max-width:1500px;margin:0 auto}
-/* glass tilt cards */
-.card{position:relative;background:linear-gradient(150deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.08) 45%,rgba(255,255,255,.14) 100%);
-  border:1px solid rgba(255,255,255,.30);border-radius:var(--r);padding:clamp(22px,2.2vw,34px);
-  backdrop-filter:blur(40px) saturate(190%) brightness(1.06);-webkit-backdrop-filter:blur(40px) saturate(190%) brightness(1.06);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.08),0 30px 60px -28px rgba(0,0,0,.6);
-  overflow:hidden;transform-style:preserve-3d}
+/* iPhone-style frosted glass */
+.card{position:relative;background:linear-gradient(150deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,.55) 55%,rgba(255,255,255,.7) 100%);
+  border:1px solid rgba(255,255,255,.9);border-radius:var(--r);padding:clamp(22px,2.2vw,34px);
+  backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(40,20,30,.06),var(--shadow);overflow:hidden;transform-style:preserve-3d}
 .tilt{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--lift,0px));
   transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s,border-color .4s}
-.tilt:hover{--lift:-10px;box-shadow:0 46px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.22);border-color:rgba(255,255,255,.4)}
+.tilt:hover{--lift:-10px;box-shadow:inset 0 1px 0 #fff,0 46px 80px -34px rgba(120,40,20,.42);border-color:#fff}
 .shine{position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .4s;
-  background:radial-gradient(640px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.22),transparent 45%)}
+  background:radial-gradient(640px circle at var(--mx,50%) var(--my,50%),var(--shine),transparent 45%)}
 .tilt:hover .shine{opacity:1}
 .card>*{position:relative}
 .card>.shine,.card>.big{position:absolute}
 .rise{opacity:0;transform:translateY(26px);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
 @keyframes rise{to{opacity:1;transform:none}}
-/* type + controls */
-.eyebrow{font-weight:900;letter-spacing:.18em;text-transform:uppercase;font-size:.78rem;color:var(--gold)}
+/* type and controls */
+.eyebrow{font-weight:900;letter-spacing:.18em;text-transform:uppercase;font-size:.76rem;color:var(--accent)}
 .lead{color:var(--mute);font-size:1.05rem;line-height:1.55;margin:10px 0 0}
-label{display:block;font-weight:800;margin:16px 0 6px;font-size:.95rem}
-input,select{width:100%;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.30);background:rgba(255,255,255,.10);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-  color:var(--txt);font:inherit;font-size:1rem;outline:none;transition:border-color .25s,box-shadow .25s,background .25s}
+label{display:block;font-weight:800;margin:16px 0 6px;font-size:.95rem;color:var(--txt)}
+input,select{width:100%;padding:14px 16px;border-radius:16px;border:1px solid rgba(40,20,30,.14);background:rgba(255,255,255,.8);
+  color:var(--txt);font:inherit;font-size:1rem;outline:none;box-shadow:inset 0 1px 2px rgba(40,20,30,.05);transition:border-color .25s,box-shadow .25s,background .25s}
 select option{color:#111}
-input::placeholder{color:#8f8aa3}
-input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,201,74,.22);background:rgba(10,8,20,.7)}
+input::placeholder{color:#a39cab}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(228,69,28,.16);background:#fff}
 .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;
   padding:15px 26px;border-radius:999px;border:0;font:inherit;font-weight:900;font-size:1rem;text-decoration:none;cursor:pointer;
-  background:linear-gradient(180deg,#ffffff,#e9e6f2);color:#14111f;box-shadow:inset 0 1px 0 #fff,0 14px 30px -12px rgba(0,0,0,.6);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,background .25s,color .25s}
+  background:linear-gradient(180deg,#2c2733,#17131c);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 28px -14px rgba(40,10,10,.6);
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,background .25s,color .25s}
 .btn::after{content:"";position:absolute;top:0;left:-75%;width:50%;height:100%;transform:skewX(-20deg);
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transition:left .7s ease}
-.btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 22px 40px -14px rgba(0,0,0,.7)}
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transition:left .7s ease}
+.btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 22px 40px -14px rgba(40,10,10,.7)}
 .btn:hover::after{left:125%}
 .btn:active{transform:scale(.96)}
-.btn:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
-.btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-.btn.ghost:hover{background:#fff;color:#14111f}
-.btn.gold{background:linear-gradient(135deg,#ffe08a,#ffb62e);color:#2b1700}
-.btn.dark{background:#14111f;color:#fff}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.btn.ghost{background:rgba(255,255,255,.7);color:var(--txt);border:1px solid rgba(40,20,30,.18);box-shadow:inset 0 1px 0 #fff;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.btn.ghost:hover{background:var(--txt);color:#fff}
+.btn.gold{background:linear-gradient(135deg,#ff9a3c,#e4451c);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 28px -14px rgba(228,69,28,.8)}
+.btn.dark{background:linear-gradient(180deg,#2c2733,#17131c);color:#fff}
 .msg{margin-top:14px;font-weight:800;min-height:1.4em}
-.msg.err{color:#ff8a80}.msg.ok{color:#8ff5b7}
+.msg.err{color:#c62828}.msg.ok{color:#1f7a4a}
 .muted{color:var(--mute)}
 .reveal-msg{animation:rise .5s both}
 @media (prefers-reduced-motion:reduce){
@@ -86,9 +89,9 @@ input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,
 /* custom cursor (desktop only) */
 #cur-dot,#cur-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;border-radius:50%;display:none;transform:translate(-50%,-50%)}
 html.has-cursor #cur-dot,html.has-cursor #cur-ring{display:block}
-#cur-dot{width:10px;height:10px;background:var(--gold);box-shadow:0 0 18px 4px rgba(255,201,74,.55)}
-#cur-ring{width:44px;height:44px;border:2px solid rgba(255,255,255,.8);transition:width .25s,height .25s,border-color .25s,background .25s}
-#cur-ring.hot{width:78px;height:78px;border-color:var(--gold);background:rgba(255,201,74,.12)}
+#cur-dot{width:9px;height:9px;background:var(--accent);box-shadow:0 0 14px 3px rgba(228,69,28,.35)}
+#cur-ring{width:44px;height:44px;border:2px solid rgba(29,26,34,.7);transition:width .25s,height .25s,border-color .25s,background .25s}
+#cur-ring.hot{width:78px;height:78px;border-color:var(--accent);background:rgba(228,69,28,.1)}
 @media (max-width:820px){.hide-sm{display:none}}
 """
 
@@ -140,13 +143,13 @@ def _page(title, body, extra_css="", scripts=""):
 
 LANDING_BODY = """
 <header class="top">
-  <div class="brand"><img src="/static/willness-logo.png" alt="Willness 2027">
+  <div class="brand"><div class="plate"><img src="/static/willness-logo-transparent.png" alt="Willness 2027"></div>
     <div><div class="tag">Fit Planner 2027</div><div class="muted">Member area</div></div></div>
 </header>
 <main>
   <section class="rise" style="--d:.05s;max-width:820px;margin:clamp(12px,3vw,40px) 0 clamp(26px,4vw,48px)">
     <div class="eyebrow">Your year, planned in one place</div>
-    <h1 style="font-size:clamp(2.6rem,6.2vw,5.4rem);line-height:1.02;margin-top:12px">Train. Prep. <span style="color:var(--gold)">Tick it off.</span></h1>
+    <h1 style="font-size:clamp(2.6rem,6.2vw,5.4rem);line-height:1.02;margin-top:12px">Train. Prep. <span style="color:var(--accent)">Tick it off.</span></h1>
     <p class="lead" style="font-size:clamp(1.05rem,1.6vw,1.3rem);max-width:680px">Sign in to open your planners, save every tick and note to your account, and pick up where you left off on any device.</p>
   </section>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:clamp(18px,2.4vw,32px)">
@@ -220,7 +223,7 @@ APP_EXTRA = """
 .ed h2{font-size:clamp(1.8rem,2.6vw,2.4rem);line-height:1.08;margin-top:10px}
 .ed p{opacity:.92;line-height:1.5;margin:12px 0 0}
 a.card,a.card *{text-decoration:none !important}
-.ed .big{position:absolute;right:-18px;top:-22px;font-size:clamp(7rem,12vw,11rem);opacity:.12;font-family:Fraunces,serif;font-weight:900;pointer-events:none}
+.ed .big{position:absolute;right:-18px;top:-22px;font-size:clamp(7rem,12vw,11rem);opacity:.14;font-family:"Caveat Brush",serif;pointer-events:none}
 .ed .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .v-green{background:linear-gradient(150deg,#3fbf7f 0%,#1c6b46 55%,#0b3524 100%)}
 .v-orange{background:linear-gradient(150deg,#ffa23a 0%,#e8771e 50%,#7a2e05 100%)}
@@ -241,6 +244,8 @@ a.card,a.card *{text-decoration:none !important}
 .logout:active{transform:scale(.96)}
 .logout:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .who{font-weight:800;color:var(--mute);margin-right:12px}
+.logout{background:rgba(255,255,255,.8);color:var(--txt);border:1px solid rgba(40,20,30,.18)}
+.logout:hover{background:var(--txt);color:#fff}
 .pw-form{display:grid;grid-template-columns:1fr 1fr auto;gap:0 18px;align-items:end}
 .pw-form label{margin-top:16px}
 .pw-btn{padding-bottom:2px}
@@ -248,14 +253,14 @@ a.card,a.card *{text-decoration:none !important}
 @media (max-width:820px){.pw-form{grid-template-columns:1fr}.pw-btn .btn{margin-top:14px;width:100%}}
 @media (max-width:600px){.top{justify-content:space-between}.who{margin-right:0;word-break:break-all}}
 .forgot{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
-.forgot summary{cursor:pointer;font-weight:900;color:var(--gold);list-style:none}
+.forgot summary{cursor:pointer;font-weight:900;color:var(--accent);list-style:none}
 .forgot summary::-webkit-details-marker{display:none}
 .forgot[open] form{margin-top:6px}
 """
 
 APP_BODY = """
 <header class="top">
-  <div class="brand"><img src="/static/willness-logo.png" alt="Willness 2027">
+  <div class="brand"><div class="plate"><img src="/static/willness-logo-transparent.png" alt="Willness 2027"></div>
     <div><div class="tag">Fit Planner 2027</div><div class="muted">My planners</div></div></div>
   <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px"><span class="who" id="who"></span>
     <button class="logout" type="button" onclick="logout()">Sign out</button></div>
@@ -360,7 +365,7 @@ load();
 
 
 RESET_BODY = """
-<header class="top"><div class="brand"><img src="/static/willness-logo.png" alt="Willness 2027">
+<header class="top"><div class="brand"><div class="plate"><img src="/static/willness-logo-transparent.png" alt="Willness 2027"></div>
   <div><div class="tag">Fit Planner 2027</div><div class="muted">Reset password</div></div></div></header>
 <main><div style="max-width:560px;margin:clamp(12px,3vw,40px) auto">
   <section class="card tilt rise" style="--d:.05s">
@@ -412,7 +417,7 @@ def bundle_html(editions, planner_editions):
             f'<div><div class="tag">Planner {i + 1} of 3</div><h2>{editions[e]["title"]}</h2></div>'
             '<div class="acts"><span class="btn dark">Open planner &rarr;</span></div></a>')
     body = (
-        '<header class="top"><div class="brand"><img src="/static/willness-logo.png" alt="Willness 2027">'
+        '<header class="top"><div class="brand"><div class="plate"><img src="/static/willness-logo-transparent.png" alt="Willness 2027"></div>'
         '<div><div class="tag">Fit Planner 2027</div><div class="muted">All-in-One Bundle</div></div></div>'
         '<a class="btn ghost" href="/app" style="margin-top:0">&larr; My planners</a></header>'
         '<main><section class="rise" style="--d:.05s;margin:clamp(8px,2vw,24px) 0 clamp(24px,3vw,40px)">'
