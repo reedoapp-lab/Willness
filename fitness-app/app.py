@@ -228,7 +228,7 @@ def verify_licence(edition, licence_key):
 # ---------- pages ----------
 
 LANDING = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Willness · Member area</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Willness · Member area</title><link rel="icon" href="/static/willness-logo.png">
 <style>
 body{margin:0;font-family:Nunito,'Segoe UI',system-ui,sans-serif;background:#f6f2ea;color:#2b2b2b}
 header{background:#2b2b2b;color:#fff;padding:28px 20px;text-align:center}
@@ -239,7 +239,7 @@ button{margin-top:14px;background:#2b2b2b;color:#fff;border:0;border-radius:10px
 .msg{margin-top:10px;font-weight:700} .err{color:#b71c1c} .ok{color:#2e7d32}
 .muted{color:#666;font-size:.95rem}
 </style></head><body>
-<header><h1>Willness</h1><div>Fit Planner 2027 · Member area · sign in to continue your journey</div></header>
+<header><img src="/static/willness-logo.png" alt="Willness 2027" style="height:96px;background:#fff;border-radius:18px;padding:8px 14px"><div style="margin-top:10px">Fit Planner 2027 · Member area · sign in to continue your journey</div></header>
 <main>
  <div class="card">
   <h2 style="margin-top:0">Sign in</h2>
@@ -268,7 +268,7 @@ bind('login','/api/login','msg-login'); bind('register','/api/register','msg-reg
 </script></body></html>"""
 
 APP_PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>My planners · Willness</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>My planners · Willness</title><link rel="icon" href="/static/willness-logo.png">
 <style>
 body{margin:0;font-family:Nunito,'Segoe UI',system-ui,sans-serif;background:#f6f2ea;color:#2b2b2b}
 header{background:#2b2b2b;color:#fff;padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
@@ -281,7 +281,7 @@ input{padding:10px;border:2px solid #ddd;border-radius:10px;font:inherit;width:m
 .msg{margin-top:8px;font-weight:700}.err{color:#b71c1c}.ok{color:#2e7d32}.muted{color:#666}
 qr{display:block}
 </style></head><body>
-<header><h1>Willness · My planners</h1><div><span id="who"></span> &nbsp;<button onclick="logout()" style="background:#fff;color:#2b2b2b;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;cursor:pointer">Sign out</button></div></header>
+<header><div style="display:flex;align-items:center;gap:12px"><img src="/static/willness-logo.png" alt="Willness 2027" style="height:44px;background:#fff;border-radius:10px;padding:4px 8px"><h1>My planners</h1></div><div><span id="who"></span> &nbsp;<button onclick="logout()" style="background:#fff;color:#2b2b2b;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;cursor:pointer">Sign out</button></div></header>
 <main>
  <div class="card">
   <h2 style="margin-top:0">Your editions</h2>

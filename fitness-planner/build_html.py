@@ -6,6 +6,7 @@ editions stay in sync. Tick and cross boxes and notes save in the browser
 
 Run: python3 build_html.py
 """
+import base64
 import datetime as dt
 import html
 import json
@@ -17,6 +18,10 @@ from build_fitness import (EDITIONS, MONTH_NAMES, MONTH_QUOTES, RECIPES, SEASONS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 esc = html.escape
+
+# Logo embedded as a data URI so every HTML file works offline on its own.
+with open(os.path.join(HERE, "assets", "willness-logo.png"), "rb") as _fh:
+    LOGO_SRC = "data:image/png;base64," + base64.b64encode(_fh.read()).decode("ascii")
 
 CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;800&display=swap');
@@ -34,6 +39,9 @@ a { color:var(--main); }
 .hero::before, .hero::after { content:""; position:absolute; border-radius:50%; background:rgba(255,255,255,.12); }
 .hero::before { width:360px; height:360px; right:-120px; top:-140px; }
 .hero::after { width:240px; height:240px; left:-90px; bottom:-120px; }
+.logo-plate { display:block; width:fit-content; background:#fff; border-radius:26px; padding:14px 26px 10px; margin:4px auto 0; box-shadow:0 12px 34px rgba(0,0,0,.22); }
+.logo-plate img { display:block; width:min(400px, 78vw); height:auto; }
+.nav-logo { height:30px; width:auto; }
 .hero .kicker { letter-spacing:.14em; font-weight:800; font-size:.85rem; opacity:.9; }
 .hero h1 { font-size: clamp(2.6rem, 7vw, 4.4rem); margin:.2em 0 0; }
 .hero .year { font-family:'Fraunces', Georgia, serif; font-weight:800; font-size: clamp(3rem, 9vw, 5.4rem); line-height:1; }
@@ -427,8 +435,7 @@ def cover(ed, key):
     return f"""
 <header class="hero" style="--main:{ed['main']};--tint:{ed['tint']}">
   <div class="kicker">WILLNESS · PRINTABLE · FILLABLE · A4 · BROWSER</div>
-  <h1>Willness</h1>
-  <div class="year">2027</div>
+  <div class="logo-plate"><img src="{LOGO_SRC}" alt="Willness 2027"></div>
   <span class="badge">{esc(ed['title'])}</span>
   <div>{dumbbell_svg('#fff')}</div>
   <div>{icon_svg(ed['icon'], '#fff')}</div>
@@ -632,7 +639,7 @@ def page(key, sync_url=None):
     options = "".join(f'<option value="{n}">Week {n}: {mon.day} {mon:%b}</option>'
                       for n, mon in enumerate(mondays, 1))
     nav = (f'<nav class="topnav noprint" style="--main:{main};--tint:{ed["tint"]}">'
-           f'<strong class="brand">Willness</strong><a href="#how">Start</a><a href="#profile">Profile</a><a href="#progress">Progress</a>'
+           f'<img class="nav-logo" src="{LOGO_SRC}" alt="Willness"><a href="#how">Start</a><a href="#profile">Profile</a><a href="#progress">Progress</a>'
            f'<a href="#spring">Seasons</a><a href="#m1">Monthly</a><a href="#weeks">Weeks</a>'
            f'<label>Go to week <select id="week-jump"><option value="">choose</option>{options}</select></label>'
            f'<span class="spacer"></span>'
@@ -648,6 +655,7 @@ def page(key, sync_url=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="{LOGO_SRC}">
 <title>Willness · Fit Planner 2027 · {esc(ed['title'])}</title>
 <style>{css_vars}{CSS}</style>
 </head>

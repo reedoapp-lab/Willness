@@ -25,6 +25,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 BRAND = "Willness"
+LOGO_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "willness-logo.png")
 
 FD = "/usr/share/fonts/truetype/crosextra/"
 for _name, _file in [
@@ -362,6 +363,7 @@ class BrandCanvas(canvas.Canvas):
             self.setFont("Body-Bold", 8)
             self.setFillColor(SOFT)
             self.drawCentredString(W / 2, 22, self.footer)
+            self.drawImage(LOGO_PATH, 40, 10, width=52, height=28.9, mask="auto")
             self.restoreState()
         super().showPage()
 
@@ -715,20 +717,14 @@ def cover(c, ed, key):
     c.roundRect(40, 120, W - 80, H - 240, 26, stroke=0, fill=1)
     c.setFillColor(main)
     c.setFont("Body-Bold", 13)
-    c.drawCentredString(W / 2, H - 150, "WILLNESS  ·  PRINTABLE  ·  FILLABLE  ·  A4")
-    dumbbell(c, W / 2, H - 205, 46, ed["main"])
-    c.setFillColor(INK)
-    c.setFont("Serif-Bold", 46)
-    c.drawCentredString(W / 2, H - 290, BRAND)
-    c.setFillColor(main)
-    c.setFont("Serif-Bold", 64)
-    c.drawCentredString(W / 2, H - 360, "2027")
+    c.drawCentredString(W / 2, H - 150, "PRINTABLE  ·  FILLABLE  ·  A4")
+    c.drawImage(LOGO_PATH, W / 2 - 150, H - 326, width=300, height=161, mask="auto")
     pill_w = stringWidth(ed["title"], "Body-Bold", 16) + 40
-    c.roundRect(W / 2 - pill_w / 2, H - 405, pill_w, 30, 15, stroke=0, fill=1)
+    c.roundRect(W / 2 - pill_w / 2, H - 366, pill_w, 30, 15, stroke=0, fill=1)
     c.setFillColor(white)
     c.setFont("Body-Bold", 16)
-    c.drawCentredString(W / 2, H - 396, ed["title"])
-    icon(c, ed["icon"], W / 2 - 25, H - 500, 60, ed["main"])
+    c.drawCentredString(W / 2, H - 357, ed["title"])
+    icon(c, ed["icon"], W / 2 - 25, H - 480, 60, ed["main"])
     centred_quote(c, "Plan the training. Prep the plate. Track the wins.", W / 2, 260, 380, size=16)
     c.setFillColor(SOFT)
     c.setFont("Body", 12)
@@ -811,11 +807,11 @@ def season_overview(c, ed, key, season):
     header(c, ed, f"{season} meals", "Four recipes per season. Repeat them as often as you need.")
     recipes = RECIPES[key][season]
     for i, r in enumerate(recipes):
-        top = H - 130 - i * 176
+        top = H - 120 - i * 165
         c.setFillColor(HexColor(ed["tint"]))
-        c.roundRect(40, top - 160, W - 80, 160, 12, stroke=0, fill=1)
+        c.roundRect(40, top - 150, W - 80, 150, 12, stroke=0, fill=1)
         c.setFillColor(HexColor(colour))
-        c.roundRect(40, top - 160, 8, 160, 4, stroke=0, fill=1)
+        c.roundRect(40, top - 150, 8, 150, 4, stroke=0, fill=1)
         c.setFillColor(INK)
         c.setFont("Serif-Bold", 17)
         c.drawString(62, top - 26, r["name"])
@@ -832,8 +828,8 @@ def season_overview(c, ed, key, season):
         tick(c, ed, W - 100, top - 70, size=14, kind="cross")
         c.drawString(W - 78, top - 66, "Skip")
         c.setFont("Body", 10)
-        c.drawString(62, top - 150, "Rating (1–10)")
-        field(c, 140, top - 152, 60, h=14, size=10)
+        c.drawString(62, top - 138, "Rating (1–10)")
+        field(c, 140, top - 140, 60, h=14, size=10)
     c.showPage()
 
 
@@ -876,7 +872,7 @@ def recipe_card(c, ed, key, season, r):
     field(c, 470, base + 1, 70, h=16, size=10)
     c.setFont("Body-Bold", 11)
     c.drawString(40, 120, "Adjustments I made")
-    box_field(c, 40, 40, W - 80, 72)
+    box_field(c, 40, 54, W - 80, 66)
     c.showPage()
 
 
