@@ -208,7 +208,8 @@ JS = """
     const total = (sel) => document.querySelectorAll(sel).length;
     const sessions = count('input[data-kind=done]');
     const sTotal = total('input[data-kind=done]');
-    const preps = count('input[data-kind=prep]');
+    // meals prepped = weekly prep ticks + recipes marked "Tried it"
+    const preps = count('input[data-kind=prep]') + count('input[data-kind=recipe][data-id$="-tried"]');
     const habits = count('input[data-kind=habit]');
     const hTotal = total('input[data-kind=habit]');
     document.getElementById('st-sessions').textContent = sessions + ' / ' + sTotal;
