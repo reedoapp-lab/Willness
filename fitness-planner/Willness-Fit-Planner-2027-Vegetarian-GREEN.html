@@ -232,6 +232,18 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   html, body, a, button, label, select, summary, input, textarea { cursor: default !important; }
 }
 
+/* iPhone-style frosted glass: soft edition-coloured backdrop and translucent cards (screen only) */
+body::before { content: ""; position: fixed; inset: -10%; z-index: -1; pointer-events: none; opacity: .28; filter: blur(70px);
+  background: radial-gradient(40% 40% at 12% 10%, var(--main) 0%, transparent 70%),
+              radial-gradient(36% 36% at 88% 34%, var(--tint) 0%, transparent 70%),
+              radial-gradient(42% 42% at 50% 96%, var(--main) 0%, transparent 70%); }
+.card { background: rgba(255,255,255,.62) !important; backdrop-filter: blur(34px) saturate(190%); -webkit-backdrop-filter: blur(34px) saturate(190%);
+  border: 1px solid rgba(255,255,255,.72) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 26px 50px -30px rgba(40,20,10,.5) !important; }
+@media print { body::before { display: none !important; } .card { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; } }
+
+/* Keep the start button on screen: the cover is a little shorter than the viewport */
+.hero { min-height: calc(100vh - 90px) !important; }
 /* 4K / UHD displays: scale the whole planner so it fills large screens; print stays at 100% */
 @media (min-width: 2200px) { body { zoom: 1.35; } .cover-hero, .hero { min-height: calc(100vh / 1.35 - 70px) !important; } }
 @media (min-width: 3000px) { body { zoom: 1.75; } .cover-hero, .hero { min-height: calc(100vh / 1.75 - 70px) !important; } }

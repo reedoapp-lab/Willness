@@ -21,13 +21,16 @@ Configuration (environment variables):
   ALLOW_TEST_CODES=1              accept TEST-<EDITION>-... keys (local testing only)
   SESSION_COOKIE_SECURE=1         set when served over HTTPS
 """
+import hashlib
 import io
 import json
 import os
 import secrets
+import smtplib
 import sqlite3
+from email.message import EmailMessage
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import qrcode
 import requests
@@ -157,6 +160,9 @@ SCHEMA_SQLITE = [
         user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         edition TEXT NOT NULL, license_key TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL,
         PRIMARY KEY (user_id, edition))""",
+    """CREATE TABLE IF NOT EXISTS password_resets (
+        token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        expires_at TEXT NOT NULL, used_at TEXT)""",
     """CREATE TABLE IF NOT EXISTS progress (
         user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         edition TEXT NOT NULL, state_json TEXT NOT NULL, updated_at TEXT NOT NULL,
@@ -406,6 +412,118 @@ def api_put_progress(edition):
         conn.execute("""INSERT INTO progress (user_id, edition, state_json, updated_at) VALUES (?, ?, ?, ?)
                         ON CONFLICT(user_id, edition) DO UPDATE SET state_json = excluded.state_json,
                         updated_at = excluded.updated_at""", (user["id"], edition, raw, now()))
+    return jsonify(ok=True)
+
+
+
+# ---------- password change and reset ----------
+
+RESET_MINUTES = 30
+MIN_PASSWORD = 8
+
+
+def send_email(to, subject, text):
+    """Send one email. Uses Resend (RESEND_API_KEY + EMAIL_FROM) or SMTP (SMTP_HOST, SMTP_USER,
+    SMTP_PASSWORD, SMTP_PORT, EMAIL_FROM). Returns False when no provider is configured."""
+    sender = os.environ.get("EMAIL_FROM")
+    key = os.environ.get("RESEND_API_KEY")
+    if key and sender:
+        try:
+            resp = requests.post("https://api.resend.com/emails",
+                                 headers={"Authorization": f"Bearer {key}"},
+                                 json={"from": sender, "to": [to], "subject": subject, "text": text},
+                                 timeout=10)
+            return resp.ok
+        except requests.RequestException:
+            return False
+    host = os.environ.get("SMTP_HOST")
+    if host and sender:
+        msg = EmailMessage()
+        msg["From"], msg["To"], msg["Subject"] = sender, to, subject
+        msg.set_content(text)
+        try:
+            with smtplib.SMTP(host, int(os.environ.get("SMTP_PORT", "587")), timeout=10) as smtp:
+                smtp.starttls()
+                if os.environ.get("SMTP_USER"):
+                    smtp.login(os.environ["SMTP_USER"], os.environ.get("SMTP_PASSWORD", ""))
+                smtp.send_message(msg)
+            return True
+        except (OSError, smtplib.SMTPException):
+            return False
+    return False
+
+
+def _base_url():
+    return (os.environ.get("APP_URL") or request.host_url).rstrip("/")
+
+
+def _hash_token(token):
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+@app.post("/api/password/change")
+def api_password_change():
+    user = require_user()
+    data = json_body()
+    current = str(data.get("current_password", ""))
+    new = str(data.get("new_password", ""))
+    with db() as conn:
+        row = conn.execute("SELECT password_hash FROM users WHERE id = ?", (user["id"],)).fetchone()
+        if row is None or not check_password_hash(row["password_hash"], current):
+            return jsonify(error="Your current password is not right."), 400
+        if len(new) < MIN_PASSWORD:
+            return jsonify(error=f"New password must be at least {MIN_PASSWORD} characters."), 400
+        if new == current:
+            return jsonify(error="Choose a password different from your current one."), 400
+        conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (generate_password_hash(new), user["id"]))
+    return jsonify(ok=True)
+
+
+@app.post("/api/password/forgot")
+def api_password_forgot():
+    data = json_body()
+    email = str(data.get("email", "")).strip().lower()
+    # Same answer whether or not the account exists, so the form cannot be used to find accounts.
+    answer = jsonify(ok=True, message="If an account exists for that email, a reset link is on its way. Check your inbox and spam folder.")
+    with db() as conn:
+        user = conn.execute("SELECT id, email FROM users WHERE email = ?", (email,)).fetchone()
+        if user is None:
+            return answer
+        conn.execute("DELETE FROM password_resets WHERE user_id = ?", (user["id"],))
+        token = secrets.token_urlsafe(32)
+        expires = datetime.now(timezone.utc) + timedelta(minutes=RESET_MINUTES)
+        conn.execute("INSERT INTO password_resets (token_hash, user_id, expires_at, used_at) VALUES (?, ?, ?, NULL)",
+                     (_hash_token(token), user["id"], expires.isoformat()))
+    link = f"{_base_url()}/reset?token={token}"
+    send_email(user["email"], "Reset your Willness password",
+               "Someone asked to reset the password for your Willness account.\n\n"
+               f"Open this link within {RESET_MINUTES} minutes to choose a new password:\n{link}\n\n"
+               "If you did not ask for this, ignore this email. Your password will not change.")
+    return answer
+
+
+@app.get("/reset")
+def reset_page():
+    return ui.reset_html()
+
+
+@app.post("/api/password/reset")
+def api_password_reset():
+    data = json_body()
+    token = str(data.get("token", ""))
+    new = str(data.get("new_password", ""))
+    if len(new) < MIN_PASSWORD:
+        return jsonify(error=f"New password must be at least {MIN_PASSWORD} characters."), 400
+    with db() as conn:
+        row = conn.execute("SELECT user_id, expires_at, used_at FROM password_resets WHERE token_hash = ?",
+                           (_hash_token(token),)).fetchone() if token else None
+        if row is None or row["used_at"] is not None:
+            return jsonify(error="This reset link has already been used or is not valid. Request a new one."), 400
+        if datetime.fromisoformat(row["expires_at"]) < datetime.now(timezone.utc):
+            return jsonify(error="This reset link has expired. Request a new one."), 400
+        conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (generate_password_hash(new), row["user_id"]))
+        conn.execute("DELETE FROM password_resets WHERE user_id = ?", (row["user_id"],))
+    session.clear()
     return jsonify(ok=True)
 
 

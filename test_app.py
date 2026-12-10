@@ -164,3 +164,64 @@ class FlowTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PasswordTests(unittest.TestCase):
+    def setUp(self):
+        appmod.app.config["TESTING"] = True
+        self.client = appmod.app.test_client()
+        self.email = f"pw{os.urandom(3).hex()}@example.com"
+        self.client.post("/api/register", json={"email": self.email, "password": "old-password-1"})
+
+    def logout(self):
+        self.client.post("/api/logout", json={})
+
+    def token_from(self, mailer):
+        link = mailer.call_args[0][2].split("token=")[1].split()[0]
+        return link
+
+    def test_change_password_needs_the_current_one(self):
+        r = self.client.post("/api/password/change", json={"current_password": "wrong-one", "new_password": "new-password-2"})
+        self.assertEqual(r.status_code, 400)
+        r = self.client.post("/api/password/change", json={"current_password": "old-password-1", "new_password": "short"})
+        self.assertEqual(r.status_code, 400)
+        r = self.client.post("/api/password/change", json={"current_password": "old-password-1", "new_password": "old-password-1"})
+        self.assertEqual(r.status_code, 400)
+
+    def test_change_password_then_sign_in_with_new_one(self):
+        r = self.client.post("/api/password/change", json={"current_password": "old-password-1", "new_password": "new-password-2"})
+        self.assertEqual(r.status_code, 200)
+        self.logout()
+        self.assertEqual(self.client.post("/api/login", json={"email": self.email, "password": "old-password-1"}).status_code, 401)
+        self.assertEqual(self.client.post("/api/login", json={"email": self.email, "password": "new-password-2"}).status_code, 200)
+
+    def test_forgot_password_sends_link_and_reset_works_once(self):
+        with mock.patch.object(appmod, "send_email", return_value=True) as mailer:
+            r = self.client.post("/api/password/forgot", json={"email": self.email})
+            self.assertEqual(r.status_code, 200)
+            mailer.assert_called_once()
+            token = self.token_from(mailer)
+        r = self.client.post("/api/password/reset", json={"token": token, "new_password": "reset-password-3"})
+        self.assertEqual(r.status_code, 200)
+        again = self.client.post("/api/password/reset", json={"token": token, "new_password": "another-pass-4"})
+        self.assertEqual(again.status_code, 400)  # link is single-use
+        self.assertEqual(self.client.post("/api/login", json={"email": self.email, "password": "reset-password-3"}).status_code, 200)
+
+    def test_forgot_password_gives_same_answer_for_unknown_email(self):
+        with mock.patch.object(appmod, "send_email", return_value=True) as mailer:
+            r = self.client.post("/api/password/forgot", json={"email": "nobody@example.com"})
+            self.assertEqual(r.status_code, 200)
+            mailer.assert_not_called()
+
+    def test_expired_or_fake_token_rejected(self):
+        self.assertEqual(self.client.post("/api/password/reset", json={"token": "fake", "new_password": "xxxxxxxx1"}).status_code, 400)
+        with mock.patch.object(appmod, "send_email", return_value=True) as mailer:
+            self.client.post("/api/password/forgot", json={"email": self.email})
+            token = self.token_from(mailer)
+        with appmod.db() as conn:
+            conn.execute("UPDATE password_resets SET expires_at = ?", ("2000-01-01T00:00:00+00:00",))
+        r = self.client.post("/api/password/reset", json={"token": token, "new_password": "xxxxxxxx1"})
+        self.assertEqual(r.status_code, 400)
+
+    def test_reset_page_served(self):
+        self.assertEqual(self.client.get("/reset?token=abc").status_code, 200)
