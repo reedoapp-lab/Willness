@@ -12,6 +12,7 @@ import html
 import json
 import math
 import os
+import re
 
 from build_fitness import (EDITIONS, MONTH_NAMES, MONTH_QUOTES, RECIPES, SEASONS,
                            WEEK_QUOTES, mondays_2027, season_of)
@@ -21,7 +22,11 @@ esc = html.escape
 
 import sys as _sys
 _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fx import FX_CSS, FX_JS, PREMIUM_CSS, dumbbell_cursor  # noqa: E402
+from fx import FX_CSS, FX_JS, COOK_CSS, COOK_JS, PREMIUM_CSS, dumbbell_cursor  # noqa: E402
+from extra_recipes import EXTRA  # noqa: E402
+
+# Browser planners show five recipes per season; the PDFs keep their original four.
+BROWSER_RECIPES = {d: {s_: RECIPES[d][s_] + EXTRA[d][s_] for s_ in SEASONS} for d in RECIPES}
 
 # Logo embedded as a data URI so every HTML file works offline on its own.
 with open(os.path.join(HERE, "assets", "willness-logo.png"), "rb") as _fh:
@@ -519,7 +524,7 @@ def progress():
 def season_section(ed, key, season):
     colour, tint, _ = SEASONS[season]
     cards = []
-    for i, r in enumerate(RECIPES[key][season]):
+    for i, r in enumerate(BROWSER_RECIPES[key][season]):
         rid = f"{key}-{season.lower()}-{i}"
         ing = "".join(f"<li>{esc(x)}</li>" for x in r["ing"])
         cards.append(f"""
@@ -533,6 +538,7 @@ def season_section(ed, key, season):
   </div>
   <ul class="ing">{ing}</ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="{rid}">How to cook</button>
     {tick(rid + '-tried', 'recipe', '')} Tried it
     {tick(rid + '-skip', 'recipe', '', cross=True)} Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="{rid}-rating" placeholder="1–10">
@@ -545,7 +551,7 @@ def season_section(ed, key, season):
     return f"""
 <section class="card" id="{season.lower()}">
   <div class="seasons-title"><h2>{season} meals</h2><span class="pill" style="background:{colour}">{season}</span></div>
-  <p>Four recipes for this season. Repeat them as often as you like.</p>
+  <p>Five recipes for this season. Repeat them as often as you like.</p>
   <div class="recipes">{''.join(cards)}</div>
 </section>"""
 
@@ -656,6 +662,25 @@ def page(key, sync_url=None):
            f'<span class="spacer"></span>'
            f'<button id="print-btn" type="button">Print / Save PDF</button>'
            f'<button id="reset-btn" type="button">Reset my ticks</button></nav>')
+    cook_data = {}
+    for s_ in SEASONS:
+        for i, r in enumerate(BROWSER_RECIPES[key][s_]):
+            steps = [x.strip() for x in re.split(r'(?<=[.!?])\s+', r['method']) if x.strip()]
+            cook_data[f"{key}-{s_.lower()}-{i}"] = {
+                "name": r['name'],
+                "summary": f"{r['kcal']} kcal · {r['p']} g protein · {r['c']} g carbs per serving",
+                "ing": r['ing'],
+                "steps": steps,
+            }
+    cook_json = json.dumps(cook_data, ensure_ascii=False).replace('</', '<\\/')
+    cook_modal = ('<div id="cook-modal" class="cook-modal" hidden>'
+                  '<div class="cook-dialog" role="dialog" aria-modal="true" aria-labelledby="cook-title">'
+                  '<button class="cook-close" type="button" aria-label="Close">&times;</button>'
+                  '<h2 id="cook-title"></h2><p class="cook-sub"></p>'
+                  '<h3>Ingredients</h3><ul data-cook-ing></ul>'
+                  '<h3>How to cook</h3><ol data-cook-steps></ol>'
+                  '<div class="cook-foot"><button class="cook-done" type="button">Close</button></div>'
+                  '</div></div>')
     css_vars = f":root{{--main:{main};--tint:{ed['tint']};--cur:{dumbbell_cursor(main)};}}\n"
     notes = ('<section class="card section-break"><h2>Notes</h2>'
              '<p class="pad-help">Write anything you want to remember. Saved automatically in this browser.</p>'
@@ -672,7 +697,7 @@ def page(key, sync_url=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="{LOGO_SRC}">
 <title>Willness · Fit Planner 2027 · {esc(ed['title'])}</title>
-<style>{css_vars}{CSS}{FX_CSS}{PREMIUM_CSS}</style>
+<style>{css_vars}{CSS}{FX_CSS}{PREMIUM_CSS}{COOK_CSS}</style>
 </head>
 <body data-key="fit-planner-{key}" data-sync="{sync_url or ''}" style="--main:{main};--tint:{ed['tint']}">
 {nav}
@@ -694,8 +719,11 @@ def page(key, sync_url=None):
   <p class="foot">Willness · Fit Planner 2027 · Macros are approximate. Consult a professional for health advice.</p>
 </main>
 <div class="print-foot">Willness · Fit Planner 2027 · {esc(ed['title'])}</div>
+{cook_modal}
+<script>window.COOK_DATA = {cook_json};</script>
 <script>{JS}</script>
 <script>{FX_JS}</script>
+<script>{COOK_JS}</script>
 </body>
 </html>
 """

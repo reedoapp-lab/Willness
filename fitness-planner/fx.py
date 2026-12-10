@@ -79,10 +79,11 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
 
 /* ---- tick celebration ---- */
 .pop { position:fixed; z-index:60; pointer-events:none; font-weight:900; font-size:1.05rem; color:var(--main); white-space:nowrap;
-  text-shadow:0 2px 0 #fff, 0 0 12px rgba(255,255,255,.9); transform:translate(-50%,-50%); animation: popup 1.1s ease-out forwards; }
-@keyframes popup { 0% { opacity:0; transform:translate(-50%,-30%) scale(.5); } 18% { opacity:1; transform:translate(-50%,-70%) scale(1.15); }
-  100% { opacity:0; transform:translate(-50%,-190%) scale(1); } }
-.confetti { position:fixed; z-index:59; width:9px; height:9px; border-radius:2px; pointer-events:none; animation: burst .9s ease-out forwards; }
+  text-shadow:0 2px 0 #fff, 0 0 12px rgba(255,255,255,.9); transform:translate(-50%,-50%); animation: popup 3.8s ease-out forwards; }
+@keyframes popup { 0% { opacity:0; transform:translate(-50%,-30%) scale(.5); } 7% { opacity:1; transform:translate(-50%,-70%) scale(1.15); }
+  14% { transform:translate(-50%,-80%) scale(1); } 75% { opacity:1; transform:translate(-50%,-110%) scale(1); }
+  100% { opacity:0; transform:translate(-50%,-150%) scale(1); } }
+.confetti { position:fixed; z-index:59; width:9px; height:9px; border-radius:2px; pointer-events:none; animation: burst 1.8s ease-out forwards; }
 @keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity:0; } }
 
 /* ---- missed goal: red flash, sad face, motivational quote ---- */
@@ -182,12 +183,34 @@ FX_JS = r"""
     ]
   };
   var CELEBRATE = {
-    workout: ['Session done. Strong work!', 'Another one in the books.', 'Your future self says thanks.'],
-    meal: ['Prepped. Future you is fed!', 'Plate ready. Nice one.', 'Meal prep, locked in.'],
-    habit: ['Habit ticked. Keep going!', 'Small win, big habit.', 'Look at you go.'],
-    plan: ['Plan kept. Brilliant!', 'Consistency wins.'],
-    recipe: ['Tried it. Add it to your favourites?', 'New recipe, new flavour.'],
-    general: ['Nice work!']
+    workout: [
+      'Session done. Strong work!', 'Another one in the books.', 'Your future self says thanks.',
+      'That is discipline showing up.', 'Sweat counts. You did it.', 'Consistency looks good on you.',
+      'One more step towards your goal.', 'Brilliant. Keep this energy.'
+    ],
+    meal: [
+      'Prepped. Future you is fed!', 'Plate ready. Nice one.', 'Meal prep, locked in.',
+      'Your fridge just got a bit smarter.', 'Cooking ahead, like a pro.', 'That is a healthy week sorted.',
+      'Good food, good plan.', 'Lunch and dinner are covered.'
+    ],
+    habit: [
+      'Habit ticked. Keep going!', 'Small win, big habit.', 'Look at you go.',
+      'Water, sleep or steps: all count.', 'Tiny habits build big results.', 'Another day, another tick.',
+      'Your body is thanking you.', 'Momentum is building.'
+    ],
+    plan: [
+      'Plan kept. Brilliant!', 'Consistency wins.', 'That month is a proper success.',
+      'Following through is the hard part, and you did it.', 'Proud of you for keeping the plan.'
+    ],
+    recipe: [
+      'Tried it. Add it to your favourites?', 'New recipe, new flavour.', 'Great choice. Cook it again soon.',
+      'Adventurous eater, good for you.', 'Recipe ticked. Enjoy every bite.'
+    ],
+    grocery: [
+      'Bought! One less thing to remember.', 'Shopping list ticked off.', 'Stocked up and ready to cook.',
+      'Your kitchen is ready for the week.'
+    ],
+    general: ['Nice work!', 'Well done. Keep it going.', 'Great job, one step at a time.']
   };
   var COLOURS = ['#ffd54a', '#ffffff', '#ff8a65', '#81c784', '#64b5f6'];
 
@@ -195,10 +218,11 @@ FX_JS = r"""
   function ctxOf(kind, el) {
     if (el.closest('.recipe')) return 'recipe';
     if (kind === 'done' || kind === 'missed') return 'workout';
-    if (kind === 'prep' || kind === 'prepmiss' || kind === 'grocery') return 'meal';
+    if (kind === 'prep' || kind === 'prepmiss') return 'meal';
     if (kind === 'habit' || kind === 'habitmiss') return 'habit';
     if (kind === 'kept' || kind === 'missedplan') return 'plan';
-    if (kind === 'skip' || kind === 'tried') return 'recipe';
+    if (kind === 'skip' || kind === 'tried' || kind === 'recipe') return 'recipe';
+    if (kind === 'grocery') return 'grocery';
     return 'general';
   }
 
@@ -216,7 +240,7 @@ FX_JS = r"""
         c.style.setProperty('--dy', (Math.sin(ang) * dist - 30) + 'px');
         c.style.setProperty('--r', (Math.random() * 540 - 270) + 'deg');
         document.body.appendChild(c);
-        setTimeout(function (el) { el.remove(); }, 1000, c);
+        setTimeout(function (el) { el.remove(); }, 1900, c);
       }
     }
     var p = document.createElement('div');
@@ -224,7 +248,7 @@ FX_JS = r"""
     p.style.left = cx + 'px'; p.style.top = (cy - 10) + 'px';
     p.textContent = pick(CELEBRATE[ctx] || CELEBRATE.general);
     document.body.appendChild(p);
-    setTimeout(function () { p.remove(); }, 1150);
+    setTimeout(function () { p.remove(); }, 3900);
   }
 
   var SAD_FACE = '<svg class="sad-face" width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">' +
@@ -338,4 +362,80 @@ PREMIUM_CSS = """
   h2 { font-size:1.75rem; }
   .hero .logo-plate { padding:14px 18px 10px; }
 }
+"""
+
+COOK_CSS = """
+.cook-btn { font:inherit; font-weight:800; font-size:.9rem; border-radius:999px; padding:7px 16px; cursor:pointer;
+  border:2px solid var(--main); background:var(--main); color:#fff; transition: transform .14s ease, box-shadow .2s ease, background .2s ease, color .2s ease; }
+.cook-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -8px var(--main); background:#fff; color:var(--main); }
+.cook-btn:active { transform: scale(.96); }
+.cook-btn:focus-visible { outline:3px solid var(--tint); outline-offset:3px; }
+.cook-modal { position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center; padding:20px;
+  background: rgba(20,18,16,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fadeIn .25s ease-out; }
+.cook-modal[hidden] { display:none; }
+.cook-dialog { position:relative; width:min(640px, 100%); max-height:86vh; overflow:auto; background:#fffdf8; border-radius:26px;
+  padding:30px 30px 26px; box-shadow:0 40px 80px -20px rgba(0,0,0,.45); border-top:8px solid var(--main); animation: rise .35s cubic-bezier(.2,.9,.3,1.1); }
+.cook-dialog h2 { font-size:1.75rem; margin:0 40px 6px 0; color:var(--main); }
+.cook-dialog .cook-sub { color:#6b6b6b; font-weight:700; margin:0 0 16px; }
+.cook-dialog h3 { font-size:1.05rem; margin:18px 0 8px; color:var(--main); }
+.cook-dialog ul { margin:0; padding-left:20px; }
+.cook-dialog ol { margin:0; padding-left:0; list-style:none; counter-reset:step; }
+.cook-dialog ol li { counter-increment:step; position:relative; padding:0 0 12px 46px; line-height:1.55; }
+.cook-dialog ol li::before { content:counter(step); position:absolute; left:0; top:0; width:32px; height:32px; border-radius:50%;
+  background:var(--main); color:#fff; font-weight:900; display:flex; align-items:center; justify-content:center; }
+.cook-dialog .cook-close { position:absolute; top:16px; right:16px; width:38px; height:38px; border-radius:50%; border:2px solid var(--main);
+  background:#fff; color:var(--main); font-size:1.3rem; font-weight:900; cursor:pointer; line-height:1; transition: background .18s, color .18s, transform .12s; }
+.cook-dialog .cook-close:hover { background:var(--main); color:#fff; transform: rotate(90deg); }
+.cook-dialog .cook-close:active { transform: scale(.92); }
+.cook-dialog .cook-close:focus-visible { outline:3px solid var(--tint); outline-offset:3px; }
+.cook-dialog .cook-foot { margin-top:18px; display:flex; justify-content:flex-end; }
+.cook-dialog .cook-done { font:inherit; font-weight:800; padding:11px 22px; border-radius:999px; border:0; background:var(--main); color:#fff; cursor:pointer;
+  transition: transform .14s ease, box-shadow .2s ease; box-shadow: 0 8px 18px -8px var(--main); }
+.cook-dialog .cook-done:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -10px var(--main); }
+.cook-dialog .cook-done:active { transform: scale(.97); }
+.cook-dialog .cook-done:focus-visible { outline:3px solid var(--tint); outline-offset:3px; }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes rise { from { opacity:0; transform: translateY(24px) scale(.97); } to { opacity:1; transform:none; } }
+@media print { .cook-modal, .cook-btn { display:none !important; } }
+"""
+
+COOK_JS = r"""
+(function(){
+  var data = window.COOK_DATA || {};
+  var modal = document.getElementById('cook-modal');
+  if (!modal) return;
+  var dialog = modal.querySelector('.cook-dialog');
+  var lastFocus = null;
+  function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function open(id){
+    var r = data[id]; if (!r) return;
+    lastFocus = document.activeElement;
+    dialog.querySelector('h2').textContent = r.name;
+    dialog.querySelector('.cook-sub').textContent = r.summary;
+    dialog.querySelector('[data-cook-ing]').innerHTML = r.ing.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
+    dialog.querySelector('[data-cook-steps]').innerHTML = r.steps.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    dialog.querySelector('.cook-close').focus();
+  }
+  function close(){
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-cook]');
+    if (btn) { open(btn.getAttribute('data-cook')); return; }
+    if (e.target === modal || e.target.closest('.cook-close') || e.target.closest('.cook-done')) close();
+  });
+  document.addEventListener('keydown', function(e){
+    if (!modal.hidden && e.key === 'Escape') close();
+    if (!modal.hidden && e.key === 'Tab') {
+      var f = dialog.querySelectorAll('button'); if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+})();
 """

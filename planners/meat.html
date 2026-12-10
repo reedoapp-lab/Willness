@@ -200,10 +200,11 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
 
 /* ---- tick celebration ---- */
 .pop { position:fixed; z-index:60; pointer-events:none; font-weight:900; font-size:1.05rem; color:var(--main); white-space:nowrap;
-  text-shadow:0 2px 0 #fff, 0 0 12px rgba(255,255,255,.9); transform:translate(-50%,-50%); animation: popup 1.1s ease-out forwards; }
-@keyframes popup { 0% { opacity:0; transform:translate(-50%,-30%) scale(.5); } 18% { opacity:1; transform:translate(-50%,-70%) scale(1.15); }
-  100% { opacity:0; transform:translate(-50%,-190%) scale(1); } }
-.confetti { position:fixed; z-index:59; width:9px; height:9px; border-radius:2px; pointer-events:none; animation: burst .9s ease-out forwards; }
+  text-shadow:0 2px 0 #fff, 0 0 12px rgba(255,255,255,.9); transform:translate(-50%,-50%); animation: popup 3.8s ease-out forwards; }
+@keyframes popup { 0% { opacity:0; transform:translate(-50%,-30%) scale(.5); } 7% { opacity:1; transform:translate(-50%,-70%) scale(1.15); }
+  14% { transform:translate(-50%,-80%) scale(1); } 75% { opacity:1; transform:translate(-50%,-110%) scale(1); }
+  100% { opacity:0; transform:translate(-50%,-150%) scale(1); } }
+.confetti { position:fixed; z-index:59; width:9px; height:9px; border-radius:2px; pointer-events:none; animation: burst 1.8s ease-out forwards; }
 @keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity:0; } }
 
 /* ---- missed goal: red flash, sad face, motivational quote ---- */
@@ -304,6 +305,39 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   h2 { font-size:1.75rem; }
   .hero .logo-plate { padding:14px 18px 10px; }
 }
+
+.cook-btn { font:inherit; font-weight:800; font-size:.9rem; border-radius:999px; padding:7px 16px; cursor:pointer;
+  border:2px solid var(--main); background:var(--main); color:#fff; transition: transform .14s ease, box-shadow .2s ease, background .2s ease, color .2s ease; }
+.cook-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -8px var(--main); background:#fff; color:var(--main); }
+.cook-btn:active { transform: scale(.96); }
+.cook-btn:focus-visible { outline:3px solid var(--tint); outline-offset:3px; }
+.cook-modal { position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center; padding:20px;
+  background: rgba(20,18,16,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fadeIn .25s ease-out; }
+.cook-modal[hidden] { display:none; }
+.cook-dialog { position:relative; width:min(640px, 100%); max-height:86vh; overflow:auto; background:#fffdf8; border-radius:26px;
+  padding:30px 30px 26px; box-shadow:0 40px 80px -20px rgba(0,0,0,.45); border-top:8px solid var(--main); animation: rise .35s cubic-bezier(.2,.9,.3,1.1); }
+.cook-dialog h2 { font-size:1.75rem; margin:0 40px 6px 0; color:var(--main); }
+.cook-dialog .cook-sub { color:#6b6b6b; font-weight:700; margin:0 0 16px; }
+.cook-dialog h3 { font-size:1.05rem; margin:18px 0 8px; color:var(--main); }
+.cook-dialog ul { margin:0; padding-left:20px; }
+.cook-dialog ol { margin:0; padding-left:0; list-style:none; counter-reset:step; }
+.cook-dialog ol li { counter-increment:step; position:relative; padding:0 0 12px 46px; line-height:1.55; }
+.cook-dialog ol li::before { content:counter(step); position:absolute; left:0; top:0; width:32px; height:32px; border-radius:50%;
+  background:var(--main); color:#fff; font-weight:900; display:flex; align-items:center; justify-content:center; }
+.cook-dialog .cook-close { position:absolute; top:16px; right:16px; width:38px; height:38px; border-radius:50%; border:2px solid var(--main);
+  background:#fff; color:var(--main); font-size:1.3rem; font-weight:900; cursor:pointer; line-height:1; transition: background .18s, color .18s, transform .12s; }
+.cook-dialog .cook-close:hover { background:var(--main); color:#fff; transform: rotate(90deg); }
+.cook-dialog .cook-close:active { transform: scale(.92); }
+.cook-dialog .cook-close:focus-visible { outline:3px solid var(--tint); outline-offset:3px; }
+.cook-dialog .cook-foot { margin-top:18px; display:flex; justify-content:flex-end; }
+.cook-dialog .cook-done { font:inherit; font-weight:800; padding:11px 22px; border-radius:999px; border:0; background:var(--main); color:#fff; cursor:pointer;
+  transition: transform .14s ease, box-shadow .2s ease; box-shadow: 0 8px 18px -8px var(--main); }
+.cook-dialog .cook-done:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -10px var(--main); }
+.cook-dialog .cook-done:active { transform: scale(.97); }
+.cook-dialog .cook-done:focus-visible { outline:3px solid var(--tint); outline-offset:3px; }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes rise { from { opacity:0; transform: translateY(24px) scale(.97); } to { opacity:1; transform:none; } }
+@media print { .cook-modal, .cook-btn { display:none !important; } }
 </style>
 </head>
 <body data-key="fit-planner-meat" data-sync="/api/progress/meat" style="--main:#B71C1C;--tint:#F8DEDE">
@@ -350,7 +384,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   
 <section class="card" id="winter">
   <div class="seasons-title"><h2>Winter meals</h2><span class="pill" style="background:#3D6E8F">Winter</span></div>
-  <p>Four recipes for this season. Repeat them as often as you like.</p>
+  <p>Five recipes for this season. Repeat them as often as you like.</p>
   <div class="recipes">
 <article class="recipe">
   <div class="rhead"><svg viewBox="0 0 200 170" role="img" aria-label="Cartoon bowl for Beef &amp; Sweet Potato Chilli"><g transform="translate(100 118) scale(1 -1)"><path d="M-50.0 0.0 C-50.0 -45.0 -25.0 -50.0 0.0 -50.0 C25.0 -50.0 50.0 -45.0 50.0 0.0 Z" fill="#fff" stroke="#B71C1C" stroke-width="3"/><ellipse cx="0.0" cy="5.0" rx="50.0" ry="15.0" fill="#F4EFE3" stroke="#B71C1C" stroke-width="2"/><rect x="-13.8" y="4.0" width="27.5" height="17.0" rx="5.1" fill="#8B3E2F"/><line x1="-7.5" y1="15.0" x2="5.0" y2="10.0" stroke="#F3D9C4" stroke-width="2"/><circle cx="-27.5" cy="21.0" r="7.0" fill="#E0463B"/><path d="M-27.5 26.0 C-32.5 31.5 -29.2 38.6 -22.0 40.3 C-16.0 38.1 -12.7 31.5 -27.5 26.0 Z" fill="#2E8B57"/><line x1="-27.5" y1="26.0" x2="-22.0" y2="38.6" stroke="#fff" stroke-width="1.0"/><circle cx="20.5" cy="22.5" r="4.5" fill="#F28C28"/><circle cx="27.5" cy="25.5" r="4.5" fill="#F28C28"/><circle cx="34.5" cy="22.5" r="4.5" fill="#F28C28"/><circle cx="-18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><circle cx="18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><polyline points="-13.2,-32.8 -12.1,-35.0 -10.7,-37.0 -9.0,-38.7 -7.0,-40.1 -4.8,-41.2 -2.4,-41.8 -0.0,-42.0 2.4,-41.8 4.8,-41.2 7.0,-40.1 9.0,-38.7 10.7,-37.0 12.1,-35.0 13.2,-32.8" fill="none" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/><circle cx="-30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/><circle cx="30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/></g></svg>
@@ -362,6 +396,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>150 g lean beef mince</li><li>150 g sweet potato, cubed</li><li>80 g kidney beans, drained</li><li>200 g chopped tomatoes</li><li>Chilli, cumin, smoked paprika, garlic</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-winter-0">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="meat-winter-0-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="meat-winter-0-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-winter-0-rating" placeholder="1–10">
@@ -381,6 +416,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>150 g chicken breast</li><li>60 g red lentils</li><li>1 carrot, 1 celery stick, 1 onion</li><li>750 ml stock</li><li>Thyme, bay, black pepper</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-winter-1">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="meat-winter-1-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="meat-winter-1-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-winter-1-rating" placeholder="1–10">
@@ -400,6 +436,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>140 g salmon fillet</li><li>150 g parsnip and carrot</li><li>75 g dry quinoa</li><li>1 tsp olive oil</li><li>Lemon, dill</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-winter-2">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="meat-winter-2-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="meat-winter-2-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-winter-2-rating" placeholder="1–10">
@@ -419,6 +456,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>150 g turkey mince</li><li>80 g black beans</li><li>60 g dry brown rice</li><li>Sweetcorn, red pepper, lime</li><li>Cumin, chilli flakes</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-winter-3">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="meat-winter-3-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="meat-winter-3-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-winter-3-rating" placeholder="1–10">
@@ -427,11 +465,31 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
     <p>Brown the turkey with the spices. Warm the beans and sweetcorn. Serve on the cooked rice with pepper and a squeeze of lime.</p>
     <textarea class="field" data-id="meat-winter-3-notes" placeholder="What I changed, or what I’ll try next time"></textarea>
   </details>
+</article>
+<article class="recipe">
+  <div class="rhead"><svg viewBox="0 0 200 170" role="img" aria-label="Cartoon bowl for Beef &amp; Mushroom Stroganoff with Brown Rice"><g transform="translate(100 118) scale(1 -1)"><path d="M-50.0 0.0 C-50.0 -45.0 -25.0 -50.0 0.0 -50.0 C25.0 -50.0 50.0 -45.0 50.0 0.0 Z" fill="#fff" stroke="#B71C1C" stroke-width="3"/><ellipse cx="0.0" cy="5.0" rx="50.0" ry="15.0" fill="#F5EBD3" stroke="#B71C1C" stroke-width="2"/><rect x="-13.8" y="4.0" width="27.5" height="17.0" rx="5.1" fill="#8B3E2F"/><line x1="-7.5" y1="15.0" x2="5.0" y2="10.0" stroke="#F3D9C4" stroke-width="2"/><ellipse cx="-27.5" cy="22.5" rx="8.0" ry="5.0" fill="#D7B99A"/><rect x="-29.3" y="15.0" width="3.5" height="5.0" rx="1.1" fill="#F5EBD9"/><circle cx="-18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><circle cx="18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><polyline points="-13.2,-32.8 -12.1,-35.0 -10.7,-37.0 -9.0,-38.7 -7.0,-40.1 -4.8,-41.2 -2.4,-41.8 -0.0,-42.0 2.4,-41.8 4.8,-41.2 7.0,-40.1 9.0,-38.7 10.7,-37.0 12.1,-35.0 13.2,-32.8" fill="none" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/><circle cx="-30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/><circle cx="30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/></g></svg>
+    <div>
+      <h3>Beef &amp; Mushroom Stroganoff with Brown Rice</h3>
+      <div class="macros"><span><b>580</b> kcal</span><span><b>44 g</b> protein</span>
+        <span><b>60 g</b> carbs</span><span><b>17 g</b> fat</span></div>
+    </div>
+  </div>
+  <ul class="ing"><li>150 g lean beef strips</li><li>120 g mushrooms, sliced</li><li>1 onion, sliced</li><li>150 g Greek yogurt</li><li>60 g dry brown rice</li><li>1 tsp paprika</li></ul>
+  <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-winter-4">How to cook</button>
+    <label class="tk" title=""><input type="checkbox" data-id="meat-winter-4-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
+    <label class="tk cross" title=""><input type="checkbox" data-id="meat-winter-4-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
+    Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-winter-4-rating" placeholder="1–10">
+  </div>
+  <details class="more"><summary>Method and my adjustments</summary>
+    <p>Cook the rice according to the packet. Brown the beef in a hot pan and set it aside. Soften the onion and mushrooms in the same pan for 6 min. Return the beef, stir in the yogurt off the heat and season with paprika. Serve over the rice.</p>
+    <textarea class="field" data-id="meat-winter-4-notes" placeholder="What I changed, or what I’ll try next time"></textarea>
+  </details>
 </article></div>
 </section>
 <section class="card" id="spring">
   <div class="seasons-title"><h2>Spring meals</h2><span class="pill" style="background:#6E9E2F">Spring</span></div>
-  <p>Four recipes for this season. Repeat them as often as you like.</p>
+  <p>Five recipes for this season. Repeat them as often as you like.</p>
   <div class="recipes">
 <article class="recipe">
   <div class="rhead"><svg viewBox="0 0 200 170" role="img" aria-label="Cartoon bowl for Lemon Herb Chicken &amp; New Potatoes"><g transform="translate(100 118) scale(1 -1)"><path d="M-50.0 0.0 C-50.0 -45.0 -25.0 -50.0 0.0 -50.0 C25.0 -50.0 50.0 -45.0 50.0 0.0 Z" fill="#fff" stroke="#B71C1C" stroke-width="3"/><ellipse cx="0.0" cy="5.0" rx="50.0" ry="15.0" fill="#F4EFE3" stroke="#B71C1C" stroke-width="2"/><ellipse cx="-6.0" cy="12.5" rx="12.0" ry="8.5" fill="#C8773A"/><circle cx="8.0" cy="11.5" r="3.5" fill="#FFF6E5"/><path d="M-30.0 18.5 C-37.2 26.5 -32.4 36.9 -22.0 39.3 C-13.2 36.1 -8.4 26.5 -30.0 18.5 Z" fill="#3FA06A"/><line x1="-30.0" y1="18.5" x2="-22.0" y2="36.9" stroke="#fff" stroke-width="1.0"/><path d="M-22.5 20.0 C-28.4 26.5 -24.5 35.0 -16.0 36.9 C-8.9 34.3 -5.0 26.5 -22.5 20.0 Z" fill="#2E8B57"/><line x1="-22.5" y1="20.0" x2="-16.0" y2="35.0" stroke="#fff" stroke-width="1.0"/><circle cx="-18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><circle cx="18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><polyline points="-13.2,-32.8 -12.1,-35.0 -10.7,-37.0 -9.0,-38.7 -7.0,-40.1 -4.8,-41.2 -2.4,-41.8 -0.0,-42.0 2.4,-41.8 4.8,-41.2 7.0,-40.1 9.0,-38.7 10.7,-37.0 12.1,-35.0 13.2,-32.8" fill="none" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/><circle cx="-30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/><circle cx="30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/></g></svg>
@@ -443,6 +501,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>160 g chicken breast</li><li>150 g new potatoes</li><li>100 g green beans</li><li>Lemon zest, rosemary, garlic</li><li>1 tsp olive oil</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-spring-0">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="meat-spring-0-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="meat-spring-0-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-spring-0-rating" placeholder="1–10">
@@ -462,6 +521,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>130 g turkey breast, diced</li><li>70 g arborio rice (dry)</li><li>100 g frozen peas</li><li>500 ml hot stock</li><li>Parmesan, lemon, mint</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-spring-1">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="meat-spring-1-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="meat-spring-1-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-spring-1-rating" placeholder="1–10">
@@ -481,6 +541,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>150 g cod loin</li><li>150 g baby potatoes</li><li>120 g spring greens or spinach</li><li>Garlic, lemon, parsley</li><li>1 tsp rapeseed oil</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-spring-2">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="meat-spring-2-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="meat-spring-2-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-spring-2-rating" placeholder="1–10">
@@ -500,6 +561,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>150 g lean beef strips</li><li>120 g broccoli florets</li><li>70 g dry jasmine rice</li><li>1 tbsp reduced-salt soy sauce</li><li>Ginger, garlic, spring onion</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-spring-3">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="meat-spring-3-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="meat-spring-3-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-spring-3-rating" placeholder="1–10">
@@ -508,11 +570,31 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
     <p>Sear the beef quickly in a hot pan and set aside. Stir-fry the broccoli 4 min, return the beef and add the sauce. Serve over the rice.</p>
     <textarea class="field" data-id="meat-spring-3-notes" placeholder="What I changed, or what I’ll try next time"></textarea>
   </details>
+</article>
+<article class="recipe">
+  <div class="rhead"><svg viewBox="0 0 200 170" role="img" aria-label="Cartoon bowl for Lemon Herb Chicken with Peas"><g transform="translate(100 118) scale(1 -1)"><path d="M-50.0 0.0 C-50.0 -45.0 -25.0 -50.0 0.0 -50.0 C25.0 -50.0 50.0 -45.0 50.0 0.0 Z" fill="#fff" stroke="#B71C1C" stroke-width="3"/><ellipse cx="0.0" cy="5.0" rx="50.0" ry="15.0" fill="#F4EFE3" stroke="#B71C1C" stroke-width="2"/><ellipse cx="-6.0" cy="12.5" rx="12.0" ry="8.5" fill="#C8773A"/><circle cx="8.0" cy="11.5" r="3.5" fill="#FFF6E5"/><path d="M-30.0 18.5 C-37.2 26.5 -32.4 36.9 -22.0 39.3 C-13.2 36.1 -8.4 26.5 -30.0 18.5 Z" fill="#3FA06A"/><line x1="-30.0" y1="18.5" x2="-22.0" y2="36.9" stroke="#fff" stroke-width="1.0"/><path d="M-22.5 20.0 C-28.4 26.5 -24.5 35.0 -16.0 36.9 C-8.9 34.3 -5.0 26.5 -22.5 20.0 Z" fill="#2E8B57"/><line x1="-22.5" y1="20.0" x2="-16.0" y2="35.0" stroke="#fff" stroke-width="1.0"/><circle cx="-18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><circle cx="18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><polyline points="-13.2,-32.8 -12.1,-35.0 -10.7,-37.0 -9.0,-38.7 -7.0,-40.1 -4.8,-41.2 -2.4,-41.8 -0.0,-42.0 2.4,-41.8 4.8,-41.2 7.0,-40.1 9.0,-38.7 10.7,-37.0 12.1,-35.0 13.2,-32.8" fill="none" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/><circle cx="-30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/><circle cx="30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/></g></svg>
+    <div>
+      <h3>Lemon Herb Chicken with Peas</h3>
+      <div class="macros"><span><b>500</b> kcal</span><span><b>46 g</b> protein</span>
+        <span><b>40 g</b> carbs</span><span><b>14 g</b> fat</span></div>
+    </div>
+  </div>
+  <ul class="ing"><li>170 g chicken breast</li><li>120 g peas, frozen</li><li>100 g new potatoes</li><li>1 lemon, zest and juice</li><li>Fresh mint or parsley</li><li>1 tsp olive oil</li></ul>
+  <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-spring-4">How to cook</button>
+    <label class="tk" title=""><input type="checkbox" data-id="meat-spring-4-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
+    <label class="tk cross" title=""><input type="checkbox" data-id="meat-spring-4-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
+    Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-spring-4-rating" placeholder="1–10">
+  </div>
+  <details class="more"><summary>Method and my adjustments</summary>
+    <p>Boil the potatoes for 12 min. Rub the chicken with lemon zest, olive oil and herbs. Pan-fry for 5–6 min each side until cooked through. Add the peas to the potatoes for the last 2 min, drain and toss with lemon juice. Serve with the chicken.</p>
+    <textarea class="field" data-id="meat-spring-4-notes" placeholder="What I changed, or what I’ll try next time"></textarea>
+  </details>
 </article></div>
 </section>
 <section class="card" id="summer">
   <div class="seasons-title"><h2>Summer meals</h2><span class="pill" style="background:#D98C00">Summer</span></div>
-  <p>Four recipes for this season. Repeat them as often as you like.</p>
+  <p>Five recipes for this season. Repeat them as often as you like.</p>
   <div class="recipes">
 <article class="recipe">
   <div class="rhead"><svg viewBox="0 0 200 170" role="img" aria-label="Cartoon bowl for Chicken Fajita Bowl"><g transform="translate(100 118) scale(1 -1)"><path d="M-50.0 0.0 C-50.0 -45.0 -25.0 -50.0 0.0 -50.0 C25.0 -50.0 50.0 -45.0 50.0 0.0 Z" fill="#fff" stroke="#B71C1C" stroke-width="3"/><ellipse cx="0.0" cy="5.0" rx="50.0" ry="15.0" fill="#F5EBD3" stroke="#B71C1C" stroke-width="2"/><ellipse cx="-6.0" cy="12.5" rx="12.0" ry="8.5" fill="#C8773A"/><circle cx="8.0" cy="11.5" r="3.5" fill="#FFF6E5"/><path d="M-30.0 18.5 C-37.2 26.5 -32.4 36.9 -22.0 39.3 C-13.2 36.1 -8.4 26.5 -30.0 18.5 Z" fill="#3FA06A"/><line x1="-30.0" y1="18.5" x2="-22.0" y2="36.9" stroke="#fff" stroke-width="1.0"/><path d="M-22.5 20.0 C-28.4 26.5 -24.5 35.0 -16.0 36.9 C-8.9 34.3 -5.0 26.5 -22.5 20.0 Z" fill="#2E8B57"/><line x1="-22.5" y1="20.0" x2="-16.0" y2="35.0" stroke="#fff" stroke-width="1.0"/><rect x="20.0" y="16.5" width="15.0" height="12.0" rx="3.6" fill="#E53935"/><circle cx="-18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><circle cx="18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><polyline points="-13.2,-32.8 -12.1,-35.0 -10.7,-37.0 -9.0,-38.7 -7.0,-40.1 -4.8,-41.2 -2.4,-41.8 -0.0,-42.0 2.4,-41.8 4.8,-41.2 7.0,-40.1 9.0,-38.7 10.7,-37.0 12.1,-35.0 13.2,-32.8" fill="none" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/><circle cx="-30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/><circle cx="30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/></g></svg>
@@ -524,6 +606,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>160 g chicken breast</li><li>60 g dry brown rice</li><li>1 pepper and 1 onion, sliced</li><li>60 g black beans</li><li>Lime, coriander, fajita spice</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-summer-0">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="meat-summer-0-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="meat-summer-0-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-summer-0-rating" placeholder="1–10">
@@ -543,6 +626,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>1 can tuna in spring water (120 g drained)</li><li>120 g cannellini beans</li><li>Cucumber, cherry tomatoes, red onion</li><li>Lemon, olive oil, oregano</li><li>60 g wholemeal bread</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-summer-1">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="meat-summer-1-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="meat-summer-1-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-summer-1-rating" placeholder="1–10">
@@ -562,6 +646,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>130 g lean sirloin steak</li><li>75 g dry quinoa</li><li>100 g sweetcorn</li><li>Rocket, cherry tomatoes</li><li>Lime, chilli, coriander</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-summer-2">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="meat-summer-2-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="meat-summer-2-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-summer-2-rating" placeholder="1–10">
@@ -581,6 +666,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>150 g turkey mince</li><li>60 g dry quinoa</li><li>Gem lettuce cups</li><li>Carrot, cucumber, sesame seeds</li><li>Ginger, soy, rice vinegar</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-summer-3">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="meat-summer-3-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="meat-summer-3-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-summer-3-rating" placeholder="1–10">
@@ -589,11 +675,31 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
     <p>Cook the turkey with ginger and a splash of soy. Serve in lettuce cups over quinoa, topped with carrot, cucumber and sesame.</p>
     <textarea class="field" data-id="meat-summer-3-notes" placeholder="What I changed, or what I’ll try next time"></textarea>
   </details>
+</article>
+<article class="recipe">
+  <div class="rhead"><svg viewBox="0 0 200 170" role="img" aria-label="Cartoon bowl for Chicken Souvlaki Skewers with Salad"><g transform="translate(100 118) scale(1 -1)"><path d="M-50.0 0.0 C-50.0 -45.0 -25.0 -50.0 0.0 -50.0 C25.0 -50.0 50.0 -45.0 50.0 0.0 Z" fill="#fff" stroke="#B71C1C" stroke-width="3"/><ellipse cx="0.0" cy="5.0" rx="50.0" ry="15.0" fill="#F4EFE3" stroke="#B71C1C" stroke-width="2"/><ellipse cx="-6.0" cy="12.5" rx="12.0" ry="8.5" fill="#C8773A"/><circle cx="8.0" cy="11.5" r="3.5" fill="#FFF6E5"/><circle cx="-27.5" cy="21.0" r="7.0" fill="#E0463B"/><path d="M-27.5 26.0 C-32.5 31.5 -29.2 38.6 -22.0 40.3 C-16.0 38.1 -12.7 31.5 -27.5 26.0 Z" fill="#2E8B57"/><line x1="-27.5" y1="26.0" x2="-22.0" y2="38.6" stroke="#fff" stroke-width="1.0"/><path d="M25.0 20.0 C17.8 28.0 22.6 38.4 33.0 40.8 C41.8 37.6 46.6 28.0 25.0 20.0 Z" fill="#3FA06A"/><line x1="25.0" y1="20.0" x2="33.0" y2="38.4" stroke="#fff" stroke-width="1.0"/><path d="M32.5 21.5 C26.6 28.0 30.6 36.5 39.0 38.4 C46.1 35.8 50.0 28.0 32.5 21.5 Z" fill="#2E8B57"/><line x1="32.5" y1="21.5" x2="39.0" y2="36.5" stroke="#fff" stroke-width="1.0"/><circle cx="-18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><circle cx="18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><polyline points="-13.2,-32.8 -12.1,-35.0 -10.7,-37.0 -9.0,-38.7 -7.0,-40.1 -4.8,-41.2 -2.4,-41.8 -0.0,-42.0 2.4,-41.8 4.8,-41.2 7.0,-40.1 9.0,-38.7 10.7,-37.0 12.1,-35.0 13.2,-32.8" fill="none" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/><circle cx="-30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/><circle cx="30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/></g></svg>
+    <div>
+      <h3>Chicken Souvlaki Skewers with Salad</h3>
+      <div class="macros"><span><b>520</b> kcal</span><span><b>45 g</b> protein</span>
+        <span><b>36 g</b> carbs</span><span><b>19 g</b> fat</span></div>
+    </div>
+  </div>
+  <ul class="ing"><li>170 g chicken thigh, boneless</li><li>1 red pepper</li><li>1 red onion</li><li>Cucumber and tomato salad</li><li>1 tbsp olive oil</li><li>1 tsp oregano</li></ul>
+  <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-summer-4">How to cook</button>
+    <label class="tk" title=""><input type="checkbox" data-id="meat-summer-4-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
+    <label class="tk cross" title=""><input type="checkbox" data-id="meat-summer-4-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
+    Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-summer-4-rating" placeholder="1–10">
+  </div>
+  <details class="more"><summary>Method and my adjustments</summary>
+    <p>Cut the chicken and vegetables into chunks. Thread onto skewers with the oil and oregano. Grill for 10–12 min, turning often, until the chicken is cooked through. Serve with the cucumber and tomato salad.</p>
+    <textarea class="field" data-id="meat-summer-4-notes" placeholder="What I changed, or what I’ll try next time"></textarea>
+  </details>
 </article></div>
 </section>
 <section class="card" id="autumn">
   <div class="seasons-title"><h2>Autumn meals</h2><span class="pill" style="background:#A8512A">Autumn</span></div>
-  <p>Four recipes for this season. Repeat them as often as you like.</p>
+  <p>Five recipes for this season. Repeat them as often as you like.</p>
   <div class="recipes">
 <article class="recipe">
   <div class="rhead"><svg viewBox="0 0 200 170" role="img" aria-label="Cartoon bowl for Beef &amp; Barley Stew"><g transform="translate(100 118) scale(1 -1)"><path d="M-50.0 0.0 C-50.0 -45.0 -25.0 -50.0 0.0 -50.0 C25.0 -50.0 50.0 -45.0 50.0 0.0 Z" fill="#fff" stroke="#B71C1C" stroke-width="3"/><ellipse cx="0.0" cy="5.0" rx="50.0" ry="15.0" fill="#D9A366" stroke="#B71C1C" stroke-width="2"/><rect x="-13.8" y="4.0" width="27.5" height="17.0" rx="5.1" fill="#8B3E2F"/><line x1="-7.5" y1="15.0" x2="5.0" y2="10.0" stroke="#F3D9C4" stroke-width="2"/><path d="M-30.0 18.5 C-37.2 26.5 -32.4 36.9 -22.0 39.3 C-13.2 36.1 -8.4 26.5 -30.0 18.5 Z" fill="#3FA06A"/><line x1="-30.0" y1="18.5" x2="-22.0" y2="36.9" stroke="#fff" stroke-width="1.0"/><path d="M-22.5 20.0 C-28.4 26.5 -24.5 35.0 -16.0 36.9 C-8.9 34.3 -5.0 26.5 -22.5 20.0 Z" fill="#2E8B57"/><line x1="-22.5" y1="20.0" x2="-16.0" y2="35.0" stroke="#fff" stroke-width="1.0"/><circle cx="20.5" cy="22.5" r="4.5" fill="#F28C28"/><circle cx="27.5" cy="25.5" r="4.5" fill="#F28C28"/><circle cx="34.5" cy="22.5" r="4.5" fill="#F28C28"/><circle cx="-18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><circle cx="18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><polyline points="-13.2,-32.8 -12.1,-35.0 -10.7,-37.0 -9.0,-38.7 -7.0,-40.1 -4.8,-41.2 -2.4,-41.8 -0.0,-42.0 2.4,-41.8 4.8,-41.2 7.0,-40.1 9.0,-38.7 10.7,-37.0 12.1,-35.0 13.2,-32.8" fill="none" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/><circle cx="-30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/><circle cx="30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/></g></svg>
@@ -605,6 +711,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>150 g lean beef stewing steak</li><li>60 g dry pearl barley</li><li>1 carrot, 1 leek, 1 celery</li><li>500 ml beef stock</li><li>Thyme, bay, black pepper</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-autumn-0">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="meat-autumn-0-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="meat-autumn-0-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-autumn-0-rating" placeholder="1–10">
@@ -624,6 +731,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>160 g chicken thigh (skinless)</li><li>150 g butternut squash</li><li>80 g kale</li><li>60 g dry wild rice</li><li>Sage, garlic, lemon</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-autumn-1">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="meat-autumn-1-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="meat-autumn-1-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-autumn-1-rating" placeholder="1–10">
@@ -643,6 +751,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>140 g salmon fillet</li><li>75 g dry quinoa</li><li>150 g pumpkin, cubed</li><li>Spinach, lemon, chilli flakes</li><li>1 tsp olive oil</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-autumn-2">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="meat-autumn-2-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="meat-autumn-2-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-autumn-2-rating" placeholder="1–10">
@@ -662,6 +771,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>140 g pork tenderloin</li><li>150 g sweet potato</li><li>1 apple, sliced</li><li>Mustard, thyme, sage</li><li>1 tsp rapeseed oil</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-autumn-3">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="meat-autumn-3-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="meat-autumn-3-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-autumn-3-rating" placeholder="1–10">
@@ -669,6 +779,26 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   <details class="more"><summary>Method and my adjustments</summary>
     <p>Sear the pork, then roast with apple at 200 °C for 18 min and rest. Boil and mash the sweet potato. Serve together with mustard and thyme.</p>
     <textarea class="field" data-id="meat-autumn-3-notes" placeholder="What I changed, or what I’ll try next time"></textarea>
+  </details>
+</article>
+<article class="recipe">
+  <div class="rhead"><svg viewBox="0 0 200 170" role="img" aria-label="Cartoon bowl for Pork Tenderloin with Roasted Apples"><g transform="translate(100 118) scale(1 -1)"><path d="M-50.0 0.0 C-50.0 -45.0 -25.0 -50.0 0.0 -50.0 C25.0 -50.0 50.0 -45.0 50.0 0.0 Z" fill="#fff" stroke="#B71C1C" stroke-width="3"/><ellipse cx="0.0" cy="5.0" rx="50.0" ry="15.0" fill="#F4EFE3" stroke="#B71C1C" stroke-width="2"/><rect x="-13.8" y="4.0" width="27.5" height="17.0" rx="5.1" fill="#E08E7A"/><circle cx="-34.5" cy="21.0" r="4.5" fill="#F28C28"/><circle cx="-27.5" cy="24.0" r="4.5" fill="#F28C28"/><circle cx="-20.5" cy="21.0" r="4.5" fill="#F28C28"/><circle cx="27.5" cy="22.5" r="7.0" fill="#E53935"/><path d="M29.0 28.5 C25.9 32.0 28.0 36.5 32.5 37.6 C36.4 36.2 38.5 32.0 29.0 28.5 Z" fill="#2E8B57"/><line x1="29.0" y1="28.5" x2="32.5" y2="36.5" stroke="#fff" stroke-width="1.0"/><circle cx="-18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><circle cx="18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><polyline points="-13.2,-32.8 -12.1,-35.0 -10.7,-37.0 -9.0,-38.7 -7.0,-40.1 -4.8,-41.2 -2.4,-41.8 -0.0,-42.0 2.4,-41.8 4.8,-41.2 7.0,-40.1 9.0,-38.7 10.7,-37.0 12.1,-35.0 13.2,-32.8" fill="none" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/><circle cx="-30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/><circle cx="30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/></g></svg>
+    <div>
+      <h3>Pork Tenderloin with Roasted Apples</h3>
+      <div class="macros"><span><b>530</b> kcal</span><span><b>42 g</b> protein</span>
+        <span><b>42 g</b> carbs</span><span><b>18 g</b> fat</span></div>
+    </div>
+  </div>
+  <ul class="ing"><li>160 g pork tenderloin</li><li>1 apple, cored and sliced</li><li>150 g butternut squash</li><li>1 tsp thyme</li><li>1 tsp Dijon mustard</li><li>1 tsp olive oil</li></ul>
+  <div class="actions">
+    <button class="cook-btn" type="button" data-cook="meat-autumn-4">How to cook</button>
+    <label class="tk" title=""><input type="checkbox" data-id="meat-autumn-4-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
+    <label class="tk cross" title=""><input type="checkbox" data-id="meat-autumn-4-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
+    Rating <input class="field rating" type="number" min="1" max="10" data-id="meat-autumn-4-rating" placeholder="1–10">
+  </div>
+  <details class="more"><summary>Method and my adjustments</summary>
+    <p>Heat the oven to 200 °C. Roast the squash and apple with oil and thyme for 20 min. Spread mustard over the pork and roast it alongside for 18–20 min until its centre reaches 63 °C. Rest for 5 min, slice and serve with the roasted fruit.</p>
+    <textarea class="field" data-id="meat-autumn-4-notes" placeholder="What I changed, or what I’ll try next time"></textarea>
   </details>
 </article></div>
 </section>
@@ -1906,6 +2036,8 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   <p class="foot">Willness · Fit Planner 2027 · Macros are approximate. Consult a professional for health advice.</p>
 </main>
 <div class="print-foot">Willness · Fit Planner 2027 · Meat Lovers Edition</div>
+<div id="cook-modal" class="cook-modal" hidden><div class="cook-dialog" role="dialog" aria-modal="true" aria-labelledby="cook-title"><button class="cook-close" type="button" aria-label="Close">&times;</button><h2 id="cook-title"></h2><p class="cook-sub"></p><h3>Ingredients</h3><ul data-cook-ing></ul><h3>How to cook</h3><ol data-cook-steps></ol><div class="cook-foot"><button class="cook-done" type="button">Close</button></div></div></div>
+<script>window.COOK_DATA = {"meat-winter-0": {"name": "Beef & Sweet Potato Chilli", "summary": "560 kcal · 42 g protein · 58 g carbs per serving", "ing": ["150 g lean beef mince", "150 g sweet potato, cubed", "80 g kidney beans, drained", "200 g chopped tomatoes", "Chilli, cumin, smoked paprika, garlic"], "steps": ["Brown the mince with garlic and spices.", "Add the potato, tomatoes and beans.", "Simmer 25 min until the potato is soft.", "Serve with 60 g dry brown rice."]}, "meat-winter-1": {"name": "Chicken & Lentil Soup", "summary": "480 kcal · 40 g protein · 52 g carbs per serving", "ing": ["150 g chicken breast", "60 g red lentils", "1 carrot, 1 celery stick, 1 onion", "750 ml stock", "Thyme, bay, black pepper"], "steps": ["Simmer the lentils and vegetables in the stock for 15 min.", "Add the chicken and poach 12 min.", "Shred the chicken back in and season."]}, "meat-winter-2": {"name": "Salmon, Roast Roots & Quinoa", "summary": "590 kcal · 40 g protein · 50 g carbs per serving", "ing": ["140 g salmon fillet", "150 g parsnip and carrot", "75 g dry quinoa", "1 tsp olive oil", "Lemon, dill"], "steps": ["Roast the vegetables at 200 °C for 25 min.", "Bake the salmon for 12 min.", "Cook the quinoa and serve everything with lemon and dill."]}, "meat-winter-3": {"name": "Turkey & Black Bean Bowl", "summary": "540 kcal · 44 g protein · 60 g carbs per serving", "ing": ["150 g turkey mince", "80 g black beans", "60 g dry brown rice", "Sweetcorn, red pepper, lime", "Cumin, chilli flakes"], "steps": ["Brown the turkey with the spices.", "Warm the beans and sweetcorn.", "Serve on the cooked rice with pepper and a squeeze of lime."]}, "meat-winter-4": {"name": "Beef & Mushroom Stroganoff with Brown Rice", "summary": "580 kcal · 44 g protein · 60 g carbs per serving", "ing": ["150 g lean beef strips", "120 g mushrooms, sliced", "1 onion, sliced", "150 g Greek yogurt", "60 g dry brown rice", "1 tsp paprika"], "steps": ["Cook the rice according to the packet.", "Brown the beef in a hot pan and set it aside.", "Soften the onion and mushrooms in the same pan for 6 min.", "Return the beef, stir in the yogurt off the heat and season with paprika.", "Serve over the rice."]}, "meat-spring-0": {"name": "Lemon Herb Chicken & New Potatoes", "summary": "520 kcal · 46 g protein · 48 g carbs per serving", "ing": ["160 g chicken breast", "150 g new potatoes", "100 g green beans", "Lemon zest, rosemary, garlic", "1 tsp olive oil"], "steps": ["Roast the potatoes at 200 °C for 25 min.", "Add the seasoned chicken and bake 18 min.", "Steam the beans for 4 min and serve with lemon."]}, "meat-spring-1": {"name": "Turkey & Pea Risotto", "summary": "510 kcal · 38 g protein · 62 g carbs per serving", "ing": ["130 g turkey breast, diced", "70 g arborio rice (dry)", "100 g frozen peas", "500 ml hot stock", "Parmesan, lemon, mint"], "steps": ["Toast the rice, then add stock a ladle at a time for 18 min.", "Add the turkey for the last 8 min, then the peas.", "Finish with parmesan, lemon and mint."]}, "meat-spring-2": {"name": "Cod with Spring Greens & Potatoes", "summary": "480 kcal · 40 g protein · 50 g carbs per serving", "ing": ["150 g cod loin", "150 g baby potatoes", "120 g spring greens or spinach", "Garlic, lemon, parsley", "1 tsp rapeseed oil"], "steps": ["Boil the potatoes for 15 min.", "Bake the cod with lemon and garlic for 12 min.", "Wilt the greens in a hot pan and serve together."]}, "meat-spring-3": {"name": "Beef & Broccoli Rice Stir-fry", "summary": "560 kcal · 42 g protein · 60 g carbs per serving", "ing": ["150 g lean beef strips", "120 g broccoli florets", "70 g dry jasmine rice", "1 tbsp reduced-salt soy sauce", "Ginger, garlic, spring onion"], "steps": ["Sear the beef quickly in a hot pan and set aside.", "Stir-fry the broccoli 4 min, return the beef and add the sauce.", "Serve over the rice."]}, "meat-spring-4": {"name": "Lemon Herb Chicken with Peas", "summary": "500 kcal · 46 g protein · 40 g carbs per serving", "ing": ["170 g chicken breast", "120 g peas, frozen", "100 g new potatoes", "1 lemon, zest and juice", "Fresh mint or parsley", "1 tsp olive oil"], "steps": ["Boil the potatoes for 12 min.", "Rub the chicken with lemon zest, olive oil and herbs.", "Pan-fry for 5–6 min each side until cooked through.", "Add the peas to the potatoes for the last 2 min, drain and toss with lemon juice.", "Serve with the chicken."]}, "meat-summer-0": {"name": "Chicken Fajita Bowl", "summary": "540 kcal · 46 g protein · 56 g carbs per serving", "ing": ["160 g chicken breast", "60 g dry brown rice", "1 pepper and 1 onion, sliced", "60 g black beans", "Lime, coriander, fajita spice"], "steps": ["Slice the chicken and toss in spice.", "Cook in a hot pan with the pepper and onion for 10 min.", "Serve on rice with beans, lime and coriander."]}, "meat-summer-1": {"name": "Tuna & White Bean Salad", "summary": "470 kcal · 42 g protein · 46 g carbs per serving", "ing": ["1 can tuna in spring water (120 g drained)", "120 g cannellini beans", "Cucumber, cherry tomatoes, red onion", "Lemon, olive oil, oregano", "60 g wholemeal bread"], "steps": ["Mix the beans, vegetables and tuna.", "Dress with lemon, a little oil and oregano.", "Serve with the bread."]}, "meat-summer-2": {"name": "Steak & Corn Quinoa Salad", "summary": "580 kcal · 44 g protein · 52 g carbs per serving", "ing": ["130 g lean sirloin steak", "75 g dry quinoa", "100 g sweetcorn", "Rocket, cherry tomatoes", "Lime, chilli, coriander"], "steps": ["Season and sear the steak 3 min each side, then rest.", "Cook the quinoa.", "Toss with corn, tomatoes and rocket.", "Slice the steak on top."]}, "meat-summer-3": {"name": "Turkey Lettuce-Wrap Quinoa Bowl", "summary": "480 kcal · 40 g protein · 48 g carbs per serving", "ing": ["150 g turkey mince", "60 g dry quinoa", "Gem lettuce cups", "Carrot, cucumber, sesame seeds", "Ginger, soy, rice vinegar"], "steps": ["Cook the turkey with ginger and a splash of soy.", "Serve in lettuce cups over quinoa, topped with carrot, cucumber and sesame."]}, "meat-summer-4": {"name": "Chicken Souvlaki Skewers with Salad", "summary": "520 kcal · 45 g protein · 36 g carbs per serving", "ing": ["170 g chicken thigh, boneless", "1 red pepper", "1 red onion", "Cucumber and tomato salad", "1 tbsp olive oil", "1 tsp oregano"], "steps": ["Cut the chicken and vegetables into chunks.", "Thread onto skewers with the oil and oregano.", "Grill for 10–12 min, turning often, until the chicken is cooked through.", "Serve with the cucumber and tomato salad."]}, "meat-autumn-0": {"name": "Beef & Barley Stew", "summary": "540 kcal · 40 g protein · 60 g carbs per serving", "ing": ["150 g lean beef stewing steak", "60 g dry pearl barley", "1 carrot, 1 leek, 1 celery", "500 ml beef stock", "Thyme, bay, black pepper"], "steps": ["Brown the beef, then simmer it with stock, barley and vegetables for 60 min until tender.", "Season and serve hot."]}, "meat-autumn-1": {"name": "Roast Chicken, Squash & Kale", "summary": "510 kcal · 46 g protein · 44 g carbs per serving", "ing": ["160 g chicken thigh (skinless)", "150 g butternut squash", "80 g kale", "60 g dry wild rice", "Sage, garlic, lemon"], "steps": ["Roast the chicken and squash with sage and garlic at 200 °C for 30 min.", "Cook the rice.", "Wilt the kale and serve with lemon."]}, "meat-autumn-2": {"name": "Salmon with Pumpkin Quinoa", "summary": "560 kcal · 40 g protein · 52 g carbs per serving", "ing": ["140 g salmon fillet", "75 g dry quinoa", "150 g pumpkin, cubed", "Spinach, lemon, chilli flakes", "1 tsp olive oil"], "steps": ["Roast the pumpkin 25 min.", "Bake the salmon 12 min.", "Cook the quinoa and fold in the pumpkin and spinach.", "Top with salmon and lemon."]}, "meat-autumn-3": {"name": "Pork Tenderloin, Apple & Sweet Potato Mash", "summary": "500 kcal · 44 g protein · 50 g carbs per serving", "ing": ["140 g pork tenderloin", "150 g sweet potato", "1 apple, sliced", "Mustard, thyme, sage", "1 tsp rapeseed oil"], "steps": ["Sear the pork, then roast with apple at 200 °C for 18 min and rest.", "Boil and mash the sweet potato.", "Serve together with mustard and thyme."]}, "meat-autumn-4": {"name": "Pork Tenderloin with Roasted Apples", "summary": "530 kcal · 42 g protein · 42 g carbs per serving", "ing": ["160 g pork tenderloin", "1 apple, cored and sliced", "150 g butternut squash", "1 tsp thyme", "1 tsp Dijon mustard", "1 tsp olive oil"], "steps": ["Heat the oven to 200 °C.", "Roast the squash and apple with oil and thyme for 20 min.", "Spread mustard over the pork and roast it alongside for 18–20 min until its centre reaches 63 °C.", "Rest for 5 min, slice and serve with the roasted fruit."]}};</script>
 <script>
 (function(){
   const KEY = document.body.dataset.key;
@@ -2051,12 +2183,34 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
     ]
   };
   var CELEBRATE = {
-    workout: ['Session done. Strong work!', 'Another one in the books.', 'Your future self says thanks.'],
-    meal: ['Prepped. Future you is fed!', 'Plate ready. Nice one.', 'Meal prep, locked in.'],
-    habit: ['Habit ticked. Keep going!', 'Small win, big habit.', 'Look at you go.'],
-    plan: ['Plan kept. Brilliant!', 'Consistency wins.'],
-    recipe: ['Tried it. Add it to your favourites?', 'New recipe, new flavour.'],
-    general: ['Nice work!']
+    workout: [
+      'Session done. Strong work!', 'Another one in the books.', 'Your future self says thanks.',
+      'That is discipline showing up.', 'Sweat counts. You did it.', 'Consistency looks good on you.',
+      'One more step towards your goal.', 'Brilliant. Keep this energy.'
+    ],
+    meal: [
+      'Prepped. Future you is fed!', 'Plate ready. Nice one.', 'Meal prep, locked in.',
+      'Your fridge just got a bit smarter.', 'Cooking ahead, like a pro.', 'That is a healthy week sorted.',
+      'Good food, good plan.', 'Lunch and dinner are covered.'
+    ],
+    habit: [
+      'Habit ticked. Keep going!', 'Small win, big habit.', 'Look at you go.',
+      'Water, sleep or steps: all count.', 'Tiny habits build big results.', 'Another day, another tick.',
+      'Your body is thanking you.', 'Momentum is building.'
+    ],
+    plan: [
+      'Plan kept. Brilliant!', 'Consistency wins.', 'That month is a proper success.',
+      'Following through is the hard part, and you did it.', 'Proud of you for keeping the plan.'
+    ],
+    recipe: [
+      'Tried it. Add it to your favourites?', 'New recipe, new flavour.', 'Great choice. Cook it again soon.',
+      'Adventurous eater, good for you.', 'Recipe ticked. Enjoy every bite.'
+    ],
+    grocery: [
+      'Bought! One less thing to remember.', 'Shopping list ticked off.', 'Stocked up and ready to cook.',
+      'Your kitchen is ready for the week.'
+    ],
+    general: ['Nice work!', 'Well done. Keep it going.', 'Great job, one step at a time.']
   };
   var COLOURS = ['#ffd54a', '#ffffff', '#ff8a65', '#81c784', '#64b5f6'];
 
@@ -2064,10 +2218,11 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   function ctxOf(kind, el) {
     if (el.closest('.recipe')) return 'recipe';
     if (kind === 'done' || kind === 'missed') return 'workout';
-    if (kind === 'prep' || kind === 'prepmiss' || kind === 'grocery') return 'meal';
+    if (kind === 'prep' || kind === 'prepmiss') return 'meal';
     if (kind === 'habit' || kind === 'habitmiss') return 'habit';
     if (kind === 'kept' || kind === 'missedplan') return 'plan';
-    if (kind === 'skip' || kind === 'tried') return 'recipe';
+    if (kind === 'skip' || kind === 'tried' || kind === 'recipe') return 'recipe';
+    if (kind === 'grocery') return 'grocery';
     return 'general';
   }
 
@@ -2085,7 +2240,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
         c.style.setProperty('--dy', (Math.sin(ang) * dist - 30) + 'px');
         c.style.setProperty('--r', (Math.random() * 540 - 270) + 'deg');
         document.body.appendChild(c);
-        setTimeout(function (el) { el.remove(); }, 1000, c);
+        setTimeout(function (el) { el.remove(); }, 1900, c);
       }
     }
     var p = document.createElement('div');
@@ -2093,7 +2248,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
     p.style.left = cx + 'px'; p.style.top = (cy - 10) + 'px';
     p.textContent = pick(CELEBRATE[ctx] || CELEBRATE.general);
     document.body.appendChild(p);
-    setTimeout(function () { p.remove(); }, 1150);
+    setTimeout(function () { p.remove(); }, 3900);
   }
 
   var SAD_FACE = '<svg class="sad-face" width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">' +
@@ -2129,6 +2284,46 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
     var ctx = ctxOf(el.dataset.kind || '', el);
     if (!el.checked) return;
     if (label.classList.contains('cross')) sad(label, ctx); else celebrate(label, ctx);
+  });
+})();
+</script>
+<script>
+(function(){
+  var data = window.COOK_DATA || {};
+  var modal = document.getElementById('cook-modal');
+  if (!modal) return;
+  var dialog = modal.querySelector('.cook-dialog');
+  var lastFocus = null;
+  function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function open(id){
+    var r = data[id]; if (!r) return;
+    lastFocus = document.activeElement;
+    dialog.querySelector('h2').textContent = r.name;
+    dialog.querySelector('.cook-sub').textContent = r.summary;
+    dialog.querySelector('[data-cook-ing]').innerHTML = r.ing.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
+    dialog.querySelector('[data-cook-steps]').innerHTML = r.steps.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    dialog.querySelector('.cook-close').focus();
+  }
+  function close(){
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-cook]');
+    if (btn) { open(btn.getAttribute('data-cook')); return; }
+    if (e.target === modal || e.target.closest('.cook-close') || e.target.closest('.cook-done')) close();
+  });
+  document.addEventListener('keydown', function(e){
+    if (!modal.hidden && e.key === 'Escape') close();
+    if (!modal.hidden && e.key === 'Tab') {
+      var f = dialog.querySelectorAll('button'); if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
   });
 })();
 </script>

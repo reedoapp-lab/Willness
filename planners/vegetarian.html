@@ -200,10 +200,11 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
 
 /* ---- tick celebration ---- */
 .pop { position:fixed; z-index:60; pointer-events:none; font-weight:900; font-size:1.05rem; color:var(--main); white-space:nowrap;
-  text-shadow:0 2px 0 #fff, 0 0 12px rgba(255,255,255,.9); transform:translate(-50%,-50%); animation: popup 1.1s ease-out forwards; }
-@keyframes popup { 0% { opacity:0; transform:translate(-50%,-30%) scale(.5); } 18% { opacity:1; transform:translate(-50%,-70%) scale(1.15); }
-  100% { opacity:0; transform:translate(-50%,-190%) scale(1); } }
-.confetti { position:fixed; z-index:59; width:9px; height:9px; border-radius:2px; pointer-events:none; animation: burst .9s ease-out forwards; }
+  text-shadow:0 2px 0 #fff, 0 0 12px rgba(255,255,255,.9); transform:translate(-50%,-50%); animation: popup 3.8s ease-out forwards; }
+@keyframes popup { 0% { opacity:0; transform:translate(-50%,-30%) scale(.5); } 7% { opacity:1; transform:translate(-50%,-70%) scale(1.15); }
+  14% { transform:translate(-50%,-80%) scale(1); } 75% { opacity:1; transform:translate(-50%,-110%) scale(1); }
+  100% { opacity:0; transform:translate(-50%,-150%) scale(1); } }
+.confetti { position:fixed; z-index:59; width:9px; height:9px; border-radius:2px; pointer-events:none; animation: burst 1.8s ease-out forwards; }
 @keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity:0; } }
 
 /* ---- missed goal: red flash, sad face, motivational quote ---- */
@@ -304,6 +305,39 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   h2 { font-size:1.75rem; }
   .hero .logo-plate { padding:14px 18px 10px; }
 }
+
+.cook-btn { font:inherit; font-weight:800; font-size:.9rem; border-radius:999px; padding:7px 16px; cursor:pointer;
+  border:2px solid var(--main); background:var(--main); color:#fff; transition: transform .14s ease, box-shadow .2s ease, background .2s ease, color .2s ease; }
+.cook-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -8px var(--main); background:#fff; color:var(--main); }
+.cook-btn:active { transform: scale(.96); }
+.cook-btn:focus-visible { outline:3px solid var(--tint); outline-offset:3px; }
+.cook-modal { position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center; padding:20px;
+  background: rgba(20,18,16,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fadeIn .25s ease-out; }
+.cook-modal[hidden] { display:none; }
+.cook-dialog { position:relative; width:min(640px, 100%); max-height:86vh; overflow:auto; background:#fffdf8; border-radius:26px;
+  padding:30px 30px 26px; box-shadow:0 40px 80px -20px rgba(0,0,0,.45); border-top:8px solid var(--main); animation: rise .35s cubic-bezier(.2,.9,.3,1.1); }
+.cook-dialog h2 { font-size:1.75rem; margin:0 40px 6px 0; color:var(--main); }
+.cook-dialog .cook-sub { color:#6b6b6b; font-weight:700; margin:0 0 16px; }
+.cook-dialog h3 { font-size:1.05rem; margin:18px 0 8px; color:var(--main); }
+.cook-dialog ul { margin:0; padding-left:20px; }
+.cook-dialog ol { margin:0; padding-left:0; list-style:none; counter-reset:step; }
+.cook-dialog ol li { counter-increment:step; position:relative; padding:0 0 12px 46px; line-height:1.55; }
+.cook-dialog ol li::before { content:counter(step); position:absolute; left:0; top:0; width:32px; height:32px; border-radius:50%;
+  background:var(--main); color:#fff; font-weight:900; display:flex; align-items:center; justify-content:center; }
+.cook-dialog .cook-close { position:absolute; top:16px; right:16px; width:38px; height:38px; border-radius:50%; border:2px solid var(--main);
+  background:#fff; color:var(--main); font-size:1.3rem; font-weight:900; cursor:pointer; line-height:1; transition: background .18s, color .18s, transform .12s; }
+.cook-dialog .cook-close:hover { background:var(--main); color:#fff; transform: rotate(90deg); }
+.cook-dialog .cook-close:active { transform: scale(.92); }
+.cook-dialog .cook-close:focus-visible { outline:3px solid var(--tint); outline-offset:3px; }
+.cook-dialog .cook-foot { margin-top:18px; display:flex; justify-content:flex-end; }
+.cook-dialog .cook-done { font:inherit; font-weight:800; padding:11px 22px; border-radius:999px; border:0; background:var(--main); color:#fff; cursor:pointer;
+  transition: transform .14s ease, box-shadow .2s ease; box-shadow: 0 8px 18px -8px var(--main); }
+.cook-dialog .cook-done:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -10px var(--main); }
+.cook-dialog .cook-done:active { transform: scale(.97); }
+.cook-dialog .cook-done:focus-visible { outline:3px solid var(--tint); outline-offset:3px; }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes rise { from { opacity:0; transform: translateY(24px) scale(.97); } to { opacity:1; transform:none; } }
+@media print { .cook-modal, .cook-btn { display:none !important; } }
 </style>
 </head>
 <body data-key="fit-planner-vegetarian" data-sync="/api/progress/vegetarian" style="--main:#2E8B57;--tint:#E0F2E8">
@@ -350,7 +384,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   
 <section class="card" id="winter">
   <div class="seasons-title"><h2>Winter meals</h2><span class="pill" style="background:#3D6E8F">Winter</span></div>
-  <p>Four recipes for this season. Repeat them as often as you like.</p>
+  <p>Five recipes for this season. Repeat them as often as you like.</p>
   <div class="recipes">
 <article class="recipe">
   <div class="rhead"><svg viewBox="0 0 200 170" role="img" aria-label="Cartoon bowl for Egg &amp; Spinach Breakfast Bake"><g transform="translate(100 118) scale(1 -1)"><path d="M-50.0 0.0 C-50.0 -45.0 -25.0 -50.0 0.0 -50.0 C25.0 -50.0 50.0 -45.0 50.0 0.0 Z" fill="#fff" stroke="#2E8B57" stroke-width="3"/><ellipse cx="0.0" cy="5.0" rx="50.0" ry="15.0" fill="#D9A366" stroke="#2E8B57" stroke-width="2"/><ellipse cx="-10.0" cy="12.5" rx="10.0" ry="8.0" fill="#FFFFFF"/><circle cx="-10.0" cy="12.5" r="4.0" fill="#F5B82E"/><ellipse cx="10.0" cy="12.5" rx="10.0" ry="8.0" fill="#FFFFFF"/><circle cx="10.0" cy="12.5" r="4.0" fill="#F5B82E"/><path d="M-30.0 18.5 C-37.2 26.5 -32.4 36.9 -22.0 39.3 C-13.2 36.1 -8.4 26.5 -30.0 18.5 Z" fill="#3FA06A"/><line x1="-30.0" y1="18.5" x2="-22.0" y2="36.9" stroke="#fff" stroke-width="1.0"/><path d="M-22.5 20.0 C-28.4 26.5 -24.5 35.0 -16.0 36.9 C-8.9 34.3 -5.0 26.5 -22.5 20.0 Z" fill="#2E8B57"/><line x1="-22.5" y1="20.0" x2="-16.0" y2="35.0" stroke="#fff" stroke-width="1.0"/><circle cx="-18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><circle cx="18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><polyline points="-13.2,-32.8 -12.1,-35.0 -10.7,-37.0 -9.0,-38.7 -7.0,-40.1 -4.8,-41.2 -2.4,-41.8 -0.0,-42.0 2.4,-41.8 4.8,-41.2 7.0,-40.1 9.0,-38.7 10.7,-37.0 12.1,-35.0 13.2,-32.8" fill="none" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/><circle cx="-30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/><circle cx="30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/></g></svg>
@@ -362,6 +396,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>3 eggs + 1 egg white</li><li>120 g spinach</li><li>100 g cottage cheese</li><li>1 slice wholemeal toast</li><li>Garlic, onion, paprika</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-winter-0">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="vegetarian-winter-0-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-winter-0-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-winter-0-rating" placeholder="1–10">
@@ -381,6 +416,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>150 g chickpeas, cooked</li><li>150 g butternut squash</li><li>100 g Greek yogurt (side)</li><li>60 g dry basmati rice</li><li>Curry powder, ginger, tomatoes</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-winter-1">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="vegetarian-winter-1-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-winter-1-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-winter-1-rating" placeholder="1–10">
@@ -400,6 +436,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>80 g dry green lentils</li><li>2 peppers</li><li>40 g feta</li><li>Onion, garlic, oregano</li><li>Tomato passata 150 g</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-winter-2">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="vegetarian-winter-2-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-winter-2-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-winter-2-rating" placeholder="1–10">
@@ -419,6 +456,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>120 g paneer</li><li>60 g dry bulgur wheat</li><li>120 g kale or cavolo nero</li><li>Cumin, lemon, garlic</li><li>1 tsp rapeseed oil</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-winter-3">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="vegetarian-winter-3-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-winter-3-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-winter-3-rating" placeholder="1–10">
@@ -427,11 +465,31 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
     <p>Cook bulgur. Pan-fry paneer until golden. Wilt greens with garlic and cumin. Serve together with lemon.</p>
     <textarea class="field" data-id="vegetarian-winter-3-notes" placeholder="What I changed, or what I’ll try next time"></textarea>
   </details>
+</article>
+<article class="recipe">
+  <div class="rhead"><svg viewBox="0 0 200 170" role="img" aria-label="Cartoon bowl for Cheesy Potato &amp; Lentil Bake"><g transform="translate(100 118) scale(1 -1)"><path d="M-50.0 0.0 C-50.0 -45.0 -25.0 -50.0 0.0 -50.0 C25.0 -50.0 50.0 -45.0 50.0 0.0 Z" fill="#fff" stroke="#2E8B57" stroke-width="3"/><ellipse cx="0.0" cy="5.0" rx="50.0" ry="15.0" fill="#F4EFE3" stroke="#2E8B57" stroke-width="2"/><circle cx="-9.0" cy="9.5" r="3.0" fill="#D9A441"/><circle cx="-3.0" cy="9.5" r="3.0" fill="#D9A441"/><circle cx="3.0" cy="9.5" r="3.0" fill="#D9A441"/><circle cx="9.0" cy="9.5" r="3.0" fill="#D9A441"/><circle cx="-9.0" cy="15.5" r="3.0" fill="#D9A441"/><circle cx="-3.0" cy="15.5" r="3.0" fill="#D9A441"/><circle cx="3.0" cy="15.5" r="3.0" fill="#D9A441"/><circle cx="-18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><circle cx="18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><polyline points="-13.2,-32.8 -12.1,-35.0 -10.7,-37.0 -9.0,-38.7 -7.0,-40.1 -4.8,-41.2 -2.4,-41.8 -0.0,-42.0 2.4,-41.8 4.8,-41.2 7.0,-40.1 9.0,-38.7 10.7,-37.0 12.1,-35.0 13.2,-32.8" fill="none" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/><circle cx="-30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/><circle cx="30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/></g></svg>
+    <div>
+      <h3>Cheesy Potato &amp; Lentil Bake</h3>
+      <div class="macros"><span><b>520</b> kcal</span><span><b>28 g</b> protein</span>
+        <span><b>62 g</b> carbs</span><span><b>18 g</b> fat</span></div>
+    </div>
+  </div>
+  <ul class="ing"><li>200 g potatoes, thinly sliced</li><li>100 g green lentils, cooked</li><li>60 g mature cheddar, grated</li><li>150 g passata</li><li>1 onion</li><li>1 tsp mixed herbs</li></ul>
+  <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-winter-4">How to cook</button>
+    <label class="tk" title=""><input type="checkbox" data-id="vegetarian-winter-4-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
+    <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-winter-4-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
+    Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-winter-4-rating" placeholder="1–10">
+  </div>
+  <details class="more"><summary>Method and my adjustments</summary>
+    <p>Heat the oven to 190 °C. Soften the onion, then stir in the lentils, passata and herbs. Layer the lentil mix and the potato slices in a dish. Top with cheese and bake for 35–40 min until the potatoes are soft and the top is golden.</p>
+    <textarea class="field" data-id="vegetarian-winter-4-notes" placeholder="What I changed, or what I’ll try next time"></textarea>
+  </details>
 </article></div>
 </section>
 <section class="card" id="spring">
   <div class="seasons-title"><h2>Spring meals</h2><span class="pill" style="background:#6E9E2F">Spring</span></div>
-  <p>Four recipes for this season. Repeat them as often as you like.</p>
+  <p>Five recipes for this season. Repeat them as often as you like.</p>
   <div class="recipes">
 <article class="recipe">
   <div class="rhead"><svg viewBox="0 0 200 170" role="img" aria-label="Cartoon bowl for Asparagus &amp; Feta Frittata"><g transform="translate(100 118) scale(1 -1)"><path d="M-50.0 0.0 C-50.0 -45.0 -25.0 -50.0 0.0 -50.0 C25.0 -50.0 50.0 -45.0 50.0 0.0 Z" fill="#fff" stroke="#2E8B57" stroke-width="3"/><ellipse cx="0.0" cy="5.0" rx="50.0" ry="15.0" fill="#F4EFE3" stroke="#2E8B57" stroke-width="2"/><ellipse cx="-10.0" cy="12.5" rx="10.0" ry="8.0" fill="#FFFFFF"/><circle cx="-10.0" cy="12.5" r="4.0" fill="#F5B82E"/><ellipse cx="10.0" cy="12.5" rx="10.0" ry="8.0" fill="#FFFFFF"/><circle cx="10.0" cy="12.5" r="4.0" fill="#F5B82E"/><path d="M-30.0 18.5 C-37.2 26.5 -32.4 36.9 -22.0 39.3 C-13.2 36.1 -8.4 26.5 -30.0 18.5 Z" fill="#3FA06A"/><line x1="-30.0" y1="18.5" x2="-22.0" y2="36.9" stroke="#fff" stroke-width="1.0"/><path d="M-22.5 20.0 C-28.4 26.5 -24.5 35.0 -16.0 36.9 C-8.9 34.3 -5.0 26.5 -22.5 20.0 Z" fill="#2E8B57"/><line x1="-22.5" y1="20.0" x2="-16.0" y2="35.0" stroke="#fff" stroke-width="1.0"/><rect x="20.0" y="16.5" width="15.0" height="12.0" rx="3.6" fill="#E53935"/><circle cx="-18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><circle cx="18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><polyline points="-13.2,-32.8 -12.1,-35.0 -10.7,-37.0 -9.0,-38.7 -7.0,-40.1 -4.8,-41.2 -2.4,-41.8 -0.0,-42.0 2.4,-41.8 4.8,-41.2 7.0,-40.1 9.0,-38.7 10.7,-37.0 12.1,-35.0 13.2,-32.8" fill="none" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/><circle cx="-30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/><circle cx="30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/></g></svg>
@@ -443,6 +501,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>3 eggs + 2 egg whites</li><li>100 g asparagus</li><li>40 g feta</li><li>100 g new potatoes, cooked</li><li>Dill, black pepper</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-spring-0">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="vegetarian-spring-0-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-spring-0-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-spring-0-rating" placeholder="1–10">
@@ -462,6 +521,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>60 g dry orzo</li><li>100 g frozen peas</li><li>100 g halloumi</li><li>Lemon, mint, olive oil</li><li>Spinach, 50 g</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-spring-1">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="vegetarian-spring-1-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-spring-1-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-spring-1-rating" placeholder="1–10">
@@ -481,6 +541,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>200 g Greek yogurt (0%)</li><li>50 g rolled oats</li><li>120 g mixed berries</li><li>1 tbsp seeds</li><li>Honey (1 tsp)</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-spring-2">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="vegetarian-spring-2-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-spring-2-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-spring-2-rating" placeholder="1–10">
@@ -500,6 +561,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>60 g dry wholewheat shells</li><li>120 g ricotta (light)</li><li>100 g spinach</li><li>200 g passata</li><li>Parmesan, garlic, nutmeg</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-spring-3">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="vegetarian-spring-3-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-spring-3-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-spring-3-rating" placeholder="1–10">
@@ -508,11 +570,31 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
     <p>Cook the shells. Mix ricotta, wilted spinach, garlic and nutmeg. Stuff the shells, top with passata and parmesan and bake 20 min at 190 °C.</p>
     <textarea class="field" data-id="vegetarian-spring-3-notes" placeholder="What I changed, or what I’ll try next time"></textarea>
   </details>
+</article>
+<article class="recipe">
+  <div class="rhead"><svg viewBox="0 0 200 170" role="img" aria-label="Cartoon bowl for Courgette &amp; Feta Frittata"><g transform="translate(100 118) scale(1 -1)"><path d="M-50.0 0.0 C-50.0 -45.0 -25.0 -50.0 0.0 -50.0 C25.0 -50.0 50.0 -45.0 50.0 0.0 Z" fill="#fff" stroke="#2E8B57" stroke-width="3"/><ellipse cx="0.0" cy="5.0" rx="50.0" ry="15.0" fill="#F4EFE3" stroke="#2E8B57" stroke-width="2"/><ellipse cx="-10.0" cy="12.5" rx="10.0" ry="8.0" fill="#FFFFFF"/><circle cx="-10.0" cy="12.5" r="4.0" fill="#F5B82E"/><ellipse cx="10.0" cy="12.5" rx="10.0" ry="8.0" fill="#FFFFFF"/><circle cx="10.0" cy="12.5" r="4.0" fill="#F5B82E"/><rect x="-35.0" y="15.0" width="15.0" height="12.0" rx="3.6" fill="#E53935"/><circle cx="-18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><circle cx="18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><polyline points="-13.2,-32.8 -12.1,-35.0 -10.7,-37.0 -9.0,-38.7 -7.0,-40.1 -4.8,-41.2 -2.4,-41.8 -0.0,-42.0 2.4,-41.8 4.8,-41.2 7.0,-40.1 9.0,-38.7 10.7,-37.0 12.1,-35.0 13.2,-32.8" fill="none" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/><circle cx="-30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/><circle cx="30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/></g></svg>
+    <div>
+      <h3>Courgette &amp; Feta Frittata</h3>
+      <div class="macros"><span><b>430</b> kcal</span><span><b>30 g</b> protein</span>
+        <span><b>14 g</b> carbs</span><span><b>26 g</b> fat</span></div>
+    </div>
+  </div>
+  <ul class="ing"><li>6 eggs</li><li>150 g courgette, grated</li><li>60 g feta</li><li>1 small onion</li><li>1 tbsp olive oil</li><li>Black pepper</li></ul>
+  <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-spring-4">How to cook</button>
+    <label class="tk" title=""><input type="checkbox" data-id="vegetarian-spring-4-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
+    <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-spring-4-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
+    Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-spring-4-rating" placeholder="1–10">
+  </div>
+  <details class="more"><summary>Method and my adjustments</summary>
+    <p>Soften the onion in the oil in an ovenproof pan. Add the asparagus for 2 min. Beat the eggs with pepper and pour over. Crumble on the feta, cook on the hob for 3 min, then finish under the grill for 3–4 min until set.</p>
+    <textarea class="field" data-id="vegetarian-spring-4-notes" placeholder="What I changed, or what I’ll try next time"></textarea>
+  </details>
 </article></div>
 </section>
 <section class="card" id="summer">
   <div class="seasons-title"><h2>Summer meals</h2><span class="pill" style="background:#D98C00">Summer</span></div>
-  <p>Four recipes for this season. Repeat them as often as you like.</p>
+  <p>Five recipes for this season. Repeat them as often as you like.</p>
   <div class="recipes">
 <article class="recipe">
   <div class="rhead"><svg viewBox="0 0 200 170" role="img" aria-label="Cartoon bowl for Caprese Chickpea Quinoa Bowl"><g transform="translate(100 118) scale(1 -1)"><path d="M-50.0 0.0 C-50.0 -45.0 -25.0 -50.0 0.0 -50.0 C25.0 -50.0 50.0 -45.0 50.0 0.0 Z" fill="#fff" stroke="#2E8B57" stroke-width="3"/><ellipse cx="0.0" cy="5.0" rx="50.0" ry="15.0" fill="#E9D9A6" stroke="#2E8B57" stroke-width="2"/><rect x="-10.5" y="4.0" width="21.0" height="17.0" rx="5.1" fill="#FFF0B3"/><circle cx="-5.0" cy="14.5" r="1.5" fill="#E8CF7A"/><circle cx="-27.5" cy="21.0" r="7.0" fill="#E0463B"/><path d="M-27.5 26.0 C-32.5 31.5 -29.2 38.6 -22.0 40.3 C-16.0 38.1 -12.7 31.5 -27.5 26.0 Z" fill="#2E8B57"/><line x1="-27.5" y1="26.0" x2="-22.0" y2="38.6" stroke="#fff" stroke-width="1.0"/><path d="M25.0 20.0 C17.8 28.0 22.6 38.4 33.0 40.8 C41.8 37.6 46.6 28.0 25.0 20.0 Z" fill="#3FA06A"/><line x1="25.0" y1="20.0" x2="33.0" y2="38.4" stroke="#fff" stroke-width="1.0"/><path d="M32.5 21.5 C26.6 28.0 30.6 36.5 39.0 38.4 C46.1 35.8 50.0 28.0 32.5 21.5 Z" fill="#2E8B57"/><line x1="32.5" y1="21.5" x2="39.0" y2="36.5" stroke="#fff" stroke-width="1.0"/><circle cx="-18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><circle cx="18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><polyline points="-13.2,-32.8 -12.1,-35.0 -10.7,-37.0 -9.0,-38.7 -7.0,-40.1 -4.8,-41.2 -2.4,-41.8 -0.0,-42.0 2.4,-41.8 4.8,-41.2 7.0,-40.1 9.0,-38.7 10.7,-37.0 12.1,-35.0 13.2,-32.8" fill="none" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/><circle cx="-30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/><circle cx="30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/></g></svg>
@@ -524,6 +606,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>120 g chickpeas</li><li>60 g dry quinoa</li><li>100 g mozzarella (light)</li><li>Cherry tomatoes, basil</li><li>Balsamic, olive oil</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-summer-0">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="vegetarian-summer-0-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-summer-0-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-summer-0-rating" placeholder="1–10">
@@ -543,6 +626,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>100 g halloumi</li><li>60 g dry wholewheat couscous</li><li>150 g watermelon</li><li>Cucumber, mint, lemon</li><li>1 tsp olive oil</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-summer-1">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="vegetarian-summer-1-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-summer-1-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-summer-1-rating" placeholder="1–10">
@@ -562,6 +646,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>2 eggs + 1 egg white</li><li>60 g dry quinoa</li><li>Parsley, mint, tomato</li><li>Lemon, olive oil, cucumber</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-summer-2">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="vegetarian-summer-2-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-summer-2-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-summer-2-rating" placeholder="1–10">
@@ -581,6 +666,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>3 eggs</li><li>150 g cottage cheese</li><li>40 g oats (blended)</li><li>120 g berries</li><li>Cinnamon</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-summer-3">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="vegetarian-summer-3-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-summer-3-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-summer-3-rating" placeholder="1–10">
@@ -589,11 +675,31 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
     <p>Blend eggs, cottage cheese and oats. Cook small pancakes in a non-stick pan. Serve with berries and cinnamon.</p>
     <textarea class="field" data-id="vegetarian-summer-3-notes" placeholder="What I changed, or what I’ll try next time"></textarea>
   </details>
+</article>
+<article class="recipe">
+  <div class="rhead"><svg viewBox="0 0 200 170" role="img" aria-label="Cartoon bowl for Caprese Quinoa Salad"><g transform="translate(100 118) scale(1 -1)"><path d="M-50.0 0.0 C-50.0 -45.0 -25.0 -50.0 0.0 -50.0 C25.0 -50.0 50.0 -45.0 50.0 0.0 Z" fill="#fff" stroke="#2E8B57" stroke-width="3"/><ellipse cx="0.0" cy="5.0" rx="50.0" ry="15.0" fill="#E9D9A6" stroke="#2E8B57" stroke-width="2"/><rect x="-10.5" y="4.0" width="21.0" height="17.0" rx="5.1" fill="#FFF0B3"/><circle cx="-5.0" cy="14.5" r="1.5" fill="#E8CF7A"/><circle cx="-27.5" cy="21.0" r="7.0" fill="#E0463B"/><path d="M-27.5 26.0 C-32.5 31.5 -29.2 38.6 -22.0 40.3 C-16.0 38.1 -12.7 31.5 -27.5 26.0 Z" fill="#2E8B57"/><line x1="-27.5" y1="26.0" x2="-22.0" y2="38.6" stroke="#fff" stroke-width="1.0"/><path d="M25.0 20.0 C17.8 28.0 22.6 38.4 33.0 40.8 C41.8 37.6 46.6 28.0 25.0 20.0 Z" fill="#3FA06A"/><line x1="25.0" y1="20.0" x2="33.0" y2="38.4" stroke="#fff" stroke-width="1.0"/><path d="M32.5 21.5 C26.6 28.0 30.6 36.5 39.0 38.4 C46.1 35.8 50.0 28.0 32.5 21.5 Z" fill="#2E8B57"/><line x1="32.5" y1="21.5" x2="39.0" y2="36.5" stroke="#fff" stroke-width="1.0"/><circle cx="-18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><circle cx="18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><polyline points="-13.2,-32.8 -12.1,-35.0 -10.7,-37.0 -9.0,-38.7 -7.0,-40.1 -4.8,-41.2 -2.4,-41.8 -0.0,-42.0 2.4,-41.8 4.8,-41.2 7.0,-40.1 9.0,-38.7 10.7,-37.0 12.1,-35.0 13.2,-32.8" fill="none" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/><circle cx="-30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/><circle cx="30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/></g></svg>
+    <div>
+      <h3>Caprese Quinoa Salad</h3>
+      <div class="macros"><span><b>490</b> kcal</span><span><b>28 g</b> protein</span>
+        <span><b>52 g</b> carbs</span><span><b>20 g</b> fat</span></div>
+    </div>
+  </div>
+  <ul class="ing"><li>80 g dry quinoa</li><li>125 g mozzarella, drained</li><li>200 g cherry tomatoes</li><li>1 tbsp pesto</li><li>Fresh basil</li><li>1 tbsp olive oil</li></ul>
+  <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-summer-4">How to cook</button>
+    <label class="tk" title=""><input type="checkbox" data-id="vegetarian-summer-4-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
+    <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-summer-4-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
+    Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-summer-4-rating" placeholder="1–10">
+  </div>
+  <details class="more"><summary>Method and my adjustments</summary>
+    <p>Rinse and cook the quinoa for 12 min, then cool. Halve the tomatoes and tear the mozzarella. Mix the quinoa with the pesto and oil, then fold in the tomatoes and cheese. Finish with basil and serve.</p>
+    <textarea class="field" data-id="vegetarian-summer-4-notes" placeholder="What I changed, or what I’ll try next time"></textarea>
+  </details>
 </article></div>
 </section>
 <section class="card" id="autumn">
   <div class="seasons-title"><h2>Autumn meals</h2><span class="pill" style="background:#A8512A">Autumn</span></div>
-  <p>Four recipes for this season. Repeat them as often as you like.</p>
+  <p>Five recipes for this season. Repeat them as often as you like.</p>
   <div class="recipes">
 <article class="recipe">
   <div class="rhead"><svg viewBox="0 0 200 170" role="img" aria-label="Cartoon bowl for Mushroom &amp; Lentil Shepherd&#x27;s Pie"><g transform="translate(100 118) scale(1 -1)"><path d="M-50.0 0.0 C-50.0 -45.0 -25.0 -50.0 0.0 -50.0 C25.0 -50.0 50.0 -45.0 50.0 0.0 Z" fill="#fff" stroke="#2E8B57" stroke-width="3"/><ellipse cx="0.0" cy="5.0" rx="50.0" ry="15.0" fill="#F4EFE3" stroke="#2E8B57" stroke-width="2"/><circle cx="-9.0" cy="9.5" r="3.0" fill="#D9A441"/><circle cx="-3.0" cy="9.5" r="3.0" fill="#D9A441"/><circle cx="3.0" cy="9.5" r="3.0" fill="#D9A441"/><circle cx="9.0" cy="9.5" r="3.0" fill="#D9A441"/><circle cx="-9.0" cy="15.5" r="3.0" fill="#D9A441"/><circle cx="-3.0" cy="15.5" r="3.0" fill="#D9A441"/><circle cx="3.0" cy="15.5" r="3.0" fill="#D9A441"/><path d="M-30.0 18.5 C-37.2 26.5 -32.4 36.9 -22.0 39.3 C-13.2 36.1 -8.4 26.5 -30.0 18.5 Z" fill="#3FA06A"/><line x1="-30.0" y1="18.5" x2="-22.0" y2="36.9" stroke="#fff" stroke-width="1.0"/><path d="M-22.5 20.0 C-28.4 26.5 -24.5 35.0 -16.0 36.9 C-8.9 34.3 -5.0 26.5 -22.5 20.0 Z" fill="#2E8B57"/><line x1="-22.5" y1="20.0" x2="-16.0" y2="35.0" stroke="#fff" stroke-width="1.0"/><circle cx="20.5" cy="22.5" r="4.5" fill="#F28C28"/><circle cx="27.5" cy="25.5" r="4.5" fill="#F28C28"/><circle cx="34.5" cy="22.5" r="4.5" fill="#F28C28"/><circle cx="-18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><circle cx="18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><polyline points="-13.2,-32.8 -12.1,-35.0 -10.7,-37.0 -9.0,-38.7 -7.0,-40.1 -4.8,-41.2 -2.4,-41.8 -0.0,-42.0 2.4,-41.8 4.8,-41.2 7.0,-40.1 9.0,-38.7 10.7,-37.0 12.1,-35.0 13.2,-32.8" fill="none" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/><circle cx="-30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/><circle cx="30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/></g></svg>
@@ -605,6 +711,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>80 g dry green lentils</li><li>200 g mushrooms</li><li>150 g potato</li><li>100 g carrot and peas</li><li>Thyme, onion, vegetable stock</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-autumn-0">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="vegetarian-autumn-0-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-autumn-0-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-autumn-0-rating" placeholder="1–10">
@@ -624,6 +731,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>3 eggs</li><li>400 g chopped tomatoes</li><li>1 pepper and 1 onion</li><li>40 g feta</li><li>2 slices wholegrain bread</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-autumn-1">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="vegetarian-autumn-1-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-autumn-1-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-autumn-1-rating" placeholder="1–10">
@@ -643,6 +751,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>120 g paneer</li><li>150 g butternut squash</li><li>60 g dry wholewheat couscous</li><li>Red onion, chickpeas 80 g</li><li>Smoked paprika, cumin</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-autumn-2">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="vegetarian-autumn-2-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-autumn-2-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-autumn-2-rating" placeholder="1–10">
@@ -662,6 +771,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   </div>
   <ul class="ing"><li>150 g chickpeas</li><li>150 g pumpkin</li><li>60 g dry basmati rice</li><li>Coconut milk 60 ml (light)</li><li>Garam masala, ginger</li></ul>
   <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-autumn-3">How to cook</button>
     <label class="tk" title=""><input type="checkbox" data-id="vegetarian-autumn-3-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
     <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-autumn-3-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
     Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-autumn-3-rating" placeholder="1–10">
@@ -669,6 +779,26 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   <details class="more"><summary>Method and my adjustments</summary>
     <p>Fry spices with ginger. Add pumpkin, tomatoes and light coconut milk and simmer 20 min. Stir in chickpeas. Serve with rice.</p>
     <textarea class="field" data-id="vegetarian-autumn-3-notes" placeholder="What I changed, or what I’ll try next time"></textarea>
+  </details>
+</article>
+<article class="recipe">
+  <div class="rhead"><svg viewBox="0 0 200 170" role="img" aria-label="Cartoon bowl for Pumpkin &amp; Chickpea Coconut Curry"><g transform="translate(100 118) scale(1 -1)"><path d="M-50.0 0.0 C-50.0 -45.0 -25.0 -50.0 0.0 -50.0 C25.0 -50.0 50.0 -45.0 50.0 0.0 Z" fill="#fff" stroke="#2E8B57" stroke-width="3"/><ellipse cx="0.0" cy="5.0" rx="50.0" ry="15.0" fill="#F5EBD3" stroke="#2E8B57" stroke-width="2"/><circle cx="-9.0" cy="9.5" r="3.0" fill="#D9A441"/><circle cx="-3.0" cy="9.5" r="3.0" fill="#D9A441"/><circle cx="3.0" cy="9.5" r="3.0" fill="#D9A441"/><circle cx="9.0" cy="9.5" r="3.0" fill="#D9A441"/><circle cx="-9.0" cy="15.5" r="3.0" fill="#D9A441"/><circle cx="-3.0" cy="15.5" r="3.0" fill="#D9A441"/><circle cx="3.0" cy="15.5" r="3.0" fill="#D9A441"/><path d="M-30.0 18.5 C-37.2 26.5 -32.4 36.9 -22.0 39.3 C-13.2 36.1 -8.4 26.5 -30.0 18.5 Z" fill="#3FA06A"/><line x1="-30.0" y1="18.5" x2="-22.0" y2="36.9" stroke="#fff" stroke-width="1.0"/><path d="M-22.5 20.0 C-28.4 26.5 -24.5 35.0 -16.0 36.9 C-8.9 34.3 -5.0 26.5 -22.5 20.0 Z" fill="#2E8B57"/><line x1="-22.5" y1="20.0" x2="-16.0" y2="35.0" stroke="#fff" stroke-width="1.0"/><circle cx="20.5" cy="22.5" r="4.5" fill="#F28C28"/><circle cx="27.5" cy="25.5" r="4.5" fill="#F28C28"/><circle cx="34.5" cy="22.5" r="4.5" fill="#F28C28"/><circle cx="-18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><circle cx="18.0" cy="-25.0" r="3.5" fill="#2B2B2B"/><polyline points="-13.2,-32.8 -12.1,-35.0 -10.7,-37.0 -9.0,-38.7 -7.0,-40.1 -4.8,-41.2 -2.4,-41.8 -0.0,-42.0 2.4,-41.8 4.8,-41.2 7.0,-40.1 9.0,-38.7 10.7,-37.0 12.1,-35.0 13.2,-32.8" fill="none" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/><circle cx="-30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/><circle cx="30.0" cy="-30.0" r="4.5" fill="#F8A5A5"/></g></svg>
+    <div>
+      <h3>Pumpkin &amp; Chickpea Coconut Curry</h3>
+      <div class="macros"><span><b>510</b> kcal</span><span><b>22 g</b> protein</span>
+        <span><b>62 g</b> carbs</span><span><b>18 g</b> fat</span></div>
+    </div>
+  </div>
+  <ul class="ing"><li>200 g pumpkin, cubed</li><li>160 g chickpeas, drained</li><li>150 ml light coconut milk</li><li>1 tbsp curry paste</li><li>60 g dry basmati rice</li><li>Spinach</li></ul>
+  <div class="actions">
+    <button class="cook-btn" type="button" data-cook="vegetarian-autumn-4">How to cook</button>
+    <label class="tk" title=""><input type="checkbox" data-id="vegetarian-autumn-4-tried" data-kind="recipe" aria-label="tick"><span class="box" aria-hidden="true"></span></label> Tried it
+    <label class="tk cross" title=""><input type="checkbox" data-id="vegetarian-autumn-4-skip" data-kind="recipe" aria-label="cross"><span class="box" aria-hidden="true"></span></label> Skip
+    Rating <input class="field rating" type="number" min="1" max="10" data-id="vegetarian-autumn-4-rating" placeholder="1–10">
+  </div>
+  <details class="more"><summary>Method and my adjustments</summary>
+    <p>Cook the rice. Fry the curry paste for 1 min, then add the pumpkin and coconut milk. Simmer for 15 min until the pumpkin is soft. Add the chickpeas and spinach for the last 4 min, and serve with the rice.</p>
+    <textarea class="field" data-id="vegetarian-autumn-4-notes" placeholder="What I changed, or what I’ll try next time"></textarea>
   </details>
 </article></div>
 </section>
@@ -1906,6 +2036,8 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   <p class="foot">Willness · Fit Planner 2027 · Macros are approximate. Consult a professional for health advice.</p>
 </main>
 <div class="print-foot">Willness · Fit Planner 2027 · Vegetarian Edition</div>
+<div id="cook-modal" class="cook-modal" hidden><div class="cook-dialog" role="dialog" aria-modal="true" aria-labelledby="cook-title"><button class="cook-close" type="button" aria-label="Close">&times;</button><h2 id="cook-title"></h2><p class="cook-sub"></p><h3>Ingredients</h3><ul data-cook-ing></ul><h3>How to cook</h3><ol data-cook-steps></ol><div class="cook-foot"><button class="cook-done" type="button">Close</button></div></div></div>
+<script>window.COOK_DATA = {"vegetarian-winter-0": {"name": "Egg & Spinach Breakfast Bake", "summary": "500 kcal · 34 g protein · 36 g carbs per serving", "ing": ["3 eggs + 1 egg white", "120 g spinach", "100 g cottage cheese", "1 slice wholemeal toast", "Garlic, onion, paprika"], "steps": ["Soften onion and spinach.", "Whisk eggs with cottage cheese and spices, pour over, then bake at 180 °C for 15 min.", "Serve with toast."]}, "vegetarian-winter-1": {"name": "Chickpea & Squash Curry with Rice", "summary": "520 kcal · 24 g protein · 78 g carbs per serving", "ing": ["150 g chickpeas, cooked", "150 g butternut squash", "100 g Greek yogurt (side)", "60 g dry basmati rice", "Curry powder, ginger, tomatoes"], "steps": ["Fry spices with ginger.", "Add squash and tomatoes and simmer 20 min.", "Stir in the chickpeas.", "Serve with rice and a spoon of yogurt."]}, "vegetarian-winter-2": {"name": "Lentil-Stuffed Peppers with Feta", "summary": "480 kcal · 28 g protein · 56 g carbs per serving", "ing": ["80 g dry green lentils", "2 peppers", "40 g feta", "Onion, garlic, oregano", "Tomato passata 150 g"], "steps": ["Cook lentils and mix with sautéed onion, garlic and passata.", "Stuff the halved peppers, top with feta and bake at 190 °C for 25 min."]}, "vegetarian-winter-3": {"name": "Paneer & Winter Greens with Bulgur", "summary": "540 kcal · 36 g protein · 52 g carbs per serving", "ing": ["120 g paneer", "60 g dry bulgur wheat", "120 g kale or cavolo nero", "Cumin, lemon, garlic", "1 tsp rapeseed oil"], "steps": ["Cook bulgur.", "Pan-fry paneer until golden.", "Wilt greens with garlic and cumin.", "Serve together with lemon."]}, "vegetarian-winter-4": {"name": "Cheesy Potato & Lentil Bake", "summary": "520 kcal · 28 g protein · 62 g carbs per serving", "ing": ["200 g potatoes, thinly sliced", "100 g green lentils, cooked", "60 g mature cheddar, grated", "150 g passata", "1 onion", "1 tsp mixed herbs"], "steps": ["Heat the oven to 190 °C.", "Soften the onion, then stir in the lentils, passata and herbs.", "Layer the lentil mix and the potato slices in a dish.", "Top with cheese and bake for 35–40 min until the potatoes are soft and the top is golden."]}, "vegetarian-spring-0": {"name": "Asparagus & Feta Frittata", "summary": "500 kcal · 34 g protein · 30 g carbs per serving", "ing": ["3 eggs + 2 egg whites", "100 g asparagus", "40 g feta", "100 g new potatoes, cooked", "Dill, black pepper"], "steps": ["Fry potatoes and asparagus in an oven-proof pan.", "Pour over whisked eggs, add feta and cook on the hob 3 min, then bake at 180 °C for 10 min."]}, "vegetarian-spring-1": {"name": "Pea & Mint Orzo with Halloumi", "summary": "560 kcal · 32 g protein · 62 g carbs per serving", "ing": ["60 g dry orzo", "100 g frozen peas", "100 g halloumi", "Lemon, mint, olive oil", "Spinach, 50 g"], "steps": ["Cook the orzo and add peas for the last 3 min.", "Grill sliced halloumi.", "Toss with spinach, lemon, mint and oil."]}, "vegetarian-spring-2": {"name": "Greek Yogurt Berry Oat Bowl", "summary": "470 kcal · 36 g protein · 56 g carbs per serving", "ing": ["200 g Greek yogurt (0%)", "50 g rolled oats", "120 g mixed berries", "1 tbsp seeds", "Honey (1 tsp)"], "steps": ["Layer yogurt, oats (soaked overnight or cooked) and berries.", "Top with seeds and a drizzle of honey."]}, "vegetarian-spring-3": {"name": "Spinach & Ricotta Stuffed Shells", "summary": "520 kcal · 30 g protein · 62 g carbs per serving", "ing": ["60 g dry wholewheat shells", "120 g ricotta (light)", "100 g spinach", "200 g passata", "Parmesan, garlic, nutmeg"], "steps": ["Cook the shells.", "Mix ricotta, wilted spinach, garlic and nutmeg.", "Stuff the shells, top with passata and parmesan and bake 20 min at 190 °C."]}, "vegetarian-spring-4": {"name": "Courgette & Feta Frittata", "summary": "430 kcal · 30 g protein · 14 g carbs per serving", "ing": ["6 eggs", "150 g courgette, grated", "60 g feta", "1 small onion", "1 tbsp olive oil", "Black pepper"], "steps": ["Soften the onion in the oil in an ovenproof pan.", "Add the asparagus for 2 min.", "Beat the eggs with pepper and pour over.", "Crumble on the feta, cook on the hob for 3 min, then finish under the grill for 3–4 min until set."]}, "vegetarian-summer-0": {"name": "Caprese Chickpea Quinoa Bowl", "summary": "520 kcal · 24 g protein · 64 g carbs per serving", "ing": ["120 g chickpeas", "60 g dry quinoa", "100 g mozzarella (light)", "Cherry tomatoes, basil", "Balsamic, olive oil"], "steps": ["Warm the chickpeas.", "Mix with quinoa, tomatoes and torn mozzarella.", "Dress with basil, balsamic and oil."]}, "vegetarian-summer-1": {"name": "Halloumi & Watermelon Couscous", "summary": "540 kcal · 30 g protein · 56 g carbs per serving", "ing": ["100 g halloumi", "60 g dry wholewheat couscous", "150 g watermelon", "Cucumber, mint, lemon", "1 tsp olive oil"], "steps": ["Grill halloumi until golden.", "Prepare couscous with boiling water.", "Toss with watermelon, cucumber, mint and lemon.", "Top with halloumi."]}, "vegetarian-summer-2": {"name": "Egg & Quinoa Tabbouleh", "summary": "480 kcal · 28 g protein · 50 g carbs per serving", "ing": ["2 eggs + 1 egg white", "60 g dry quinoa", "Parsley, mint, tomato", "Lemon, olive oil, cucumber"], "steps": ["Boil the eggs for 9 min and cool.", "Mix cooked quinoa with chopped herbs, tomato and cucumber.", "Dress with lemon and oil.", "Top with halved eggs."]}, "vegetarian-summer-3": {"name": "Cottage Cheese Berry Pancakes", "summary": "460 kcal · 36 g protein · 50 g carbs per serving", "ing": ["3 eggs", "150 g cottage cheese", "40 g oats (blended)", "120 g berries", "Cinnamon"], "steps": ["Blend eggs, cottage cheese and oats.", "Cook small pancakes in a non-stick pan.", "Serve with berries and cinnamon."]}, "vegetarian-summer-4": {"name": "Caprese Quinoa Salad", "summary": "490 kcal · 28 g protein · 52 g carbs per serving", "ing": ["80 g dry quinoa", "125 g mozzarella, drained", "200 g cherry tomatoes", "1 tbsp pesto", "Fresh basil", "1 tbsp olive oil"], "steps": ["Rinse and cook the quinoa for 12 min, then cool.", "Halve the tomatoes and tear the mozzarella.", "Mix the quinoa with the pesto and oil, then fold in the tomatoes and cheese.", "Finish with basil and serve."]}, "vegetarian-autumn-0": {"name": "Mushroom & Lentil Shepherd's Pie", "summary": "540 kcal · 30 g protein · 70 g carbs per serving", "ing": ["80 g dry green lentils", "200 g mushrooms", "150 g potato", "100 g carrot and peas", "Thyme, onion, vegetable stock"], "steps": ["Cook lentils and sauté the mushrooms with onion and thyme.", "Add stock and vegetables.", "Top with mashed potato and bake at 200 °C for 20 min."]}, "vegetarian-autumn-1": {"name": "Shakshuka with Feta & Wholegrain Bread", "summary": "480 kcal · 28 g protein · 46 g carbs per serving", "ing": ["3 eggs", "400 g chopped tomatoes", "1 pepper and 1 onion", "40 g feta", "2 slices wholegrain bread"], "steps": ["Soften pepper and onion, add tomatoes and spices and simmer 10 min.", "Make 3 wells, crack in the eggs, cover and cook 6 min.", "Top with feta and serve with bread."]}, "vegetarian-autumn-2": {"name": "Paneer & Squash Traybake with Couscous", "summary": "580 kcal · 36 g protein · 64 g carbs per serving", "ing": ["120 g paneer", "150 g butternut squash", "60 g dry wholewheat couscous", "Red onion, chickpeas 80 g", "Smoked paprika, cumin"], "steps": ["Toss squash, onion and chickpeas with spices and roast at 200 °C for 25 min.", "Add paneer for the last 10 min.", "Serve on couscous."]}, "vegetarian-autumn-3": {"name": "Pumpkin & Chickpea Curry with Rice", "summary": "550 kcal · 22 g protein · 80 g carbs per serving", "ing": ["150 g chickpeas", "150 g pumpkin", "60 g dry basmati rice", "Coconut milk 60 ml (light)", "Garam masala, ginger"], "steps": ["Fry spices with ginger.", "Add pumpkin, tomatoes and light coconut milk and simmer 20 min.", "Stir in chickpeas.", "Serve with rice."]}, "vegetarian-autumn-4": {"name": "Pumpkin & Chickpea Coconut Curry", "summary": "510 kcal · 22 g protein · 62 g carbs per serving", "ing": ["200 g pumpkin, cubed", "160 g chickpeas, drained", "150 ml light coconut milk", "1 tbsp curry paste", "60 g dry basmati rice", "Spinach"], "steps": ["Cook the rice.", "Fry the curry paste for 1 min, then add the pumpkin and coconut milk.", "Simmer for 15 min until the pumpkin is soft.", "Add the chickpeas and spinach for the last 4 min, and serve with the rice."]}};</script>
 <script>
 (function(){
   const KEY = document.body.dataset.key;
@@ -2051,12 +2183,34 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
     ]
   };
   var CELEBRATE = {
-    workout: ['Session done. Strong work!', 'Another one in the books.', 'Your future self says thanks.'],
-    meal: ['Prepped. Future you is fed!', 'Plate ready. Nice one.', 'Meal prep, locked in.'],
-    habit: ['Habit ticked. Keep going!', 'Small win, big habit.', 'Look at you go.'],
-    plan: ['Plan kept. Brilliant!', 'Consistency wins.'],
-    recipe: ['Tried it. Add it to your favourites?', 'New recipe, new flavour.'],
-    general: ['Nice work!']
+    workout: [
+      'Session done. Strong work!', 'Another one in the books.', 'Your future self says thanks.',
+      'That is discipline showing up.', 'Sweat counts. You did it.', 'Consistency looks good on you.',
+      'One more step towards your goal.', 'Brilliant. Keep this energy.'
+    ],
+    meal: [
+      'Prepped. Future you is fed!', 'Plate ready. Nice one.', 'Meal prep, locked in.',
+      'Your fridge just got a bit smarter.', 'Cooking ahead, like a pro.', 'That is a healthy week sorted.',
+      'Good food, good plan.', 'Lunch and dinner are covered.'
+    ],
+    habit: [
+      'Habit ticked. Keep going!', 'Small win, big habit.', 'Look at you go.',
+      'Water, sleep or steps: all count.', 'Tiny habits build big results.', 'Another day, another tick.',
+      'Your body is thanking you.', 'Momentum is building.'
+    ],
+    plan: [
+      'Plan kept. Brilliant!', 'Consistency wins.', 'That month is a proper success.',
+      'Following through is the hard part, and you did it.', 'Proud of you for keeping the plan.'
+    ],
+    recipe: [
+      'Tried it. Add it to your favourites?', 'New recipe, new flavour.', 'Great choice. Cook it again soon.',
+      'Adventurous eater, good for you.', 'Recipe ticked. Enjoy every bite.'
+    ],
+    grocery: [
+      'Bought! One less thing to remember.', 'Shopping list ticked off.', 'Stocked up and ready to cook.',
+      'Your kitchen is ready for the week.'
+    ],
+    general: ['Nice work!', 'Well done. Keep it going.', 'Great job, one step at a time.']
   };
   var COLOURS = ['#ffd54a', '#ffffff', '#ff8a65', '#81c784', '#64b5f6'];
 
@@ -2064,10 +2218,11 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
   function ctxOf(kind, el) {
     if (el.closest('.recipe')) return 'recipe';
     if (kind === 'done' || kind === 'missed') return 'workout';
-    if (kind === 'prep' || kind === 'prepmiss' || kind === 'grocery') return 'meal';
+    if (kind === 'prep' || kind === 'prepmiss') return 'meal';
     if (kind === 'habit' || kind === 'habitmiss') return 'habit';
     if (kind === 'kept' || kind === 'missedplan') return 'plan';
-    if (kind === 'skip' || kind === 'tried') return 'recipe';
+    if (kind === 'skip' || kind === 'tried' || kind === 'recipe') return 'recipe';
+    if (kind === 'grocery') return 'grocery';
     return 'general';
   }
 
@@ -2085,7 +2240,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
         c.style.setProperty('--dy', (Math.sin(ang) * dist - 30) + 'px');
         c.style.setProperty('--r', (Math.random() * 540 - 270) + 'deg');
         document.body.appendChild(c);
-        setTimeout(function (el) { el.remove(); }, 1000, c);
+        setTimeout(function (el) { el.remove(); }, 1900, c);
       }
     }
     var p = document.createElement('div');
@@ -2093,7 +2248,7 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
     p.style.left = cx + 'px'; p.style.top = (cy - 10) + 'px';
     p.textContent = pick(CELEBRATE[ctx] || CELEBRATE.general);
     document.body.appendChild(p);
-    setTimeout(function () { p.remove(); }, 1150);
+    setTimeout(function () { p.remove(); }, 3900);
   }
 
   var SAD_FACE = '<svg class="sad-face" width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">' +
@@ -2129,6 +2284,46 @@ input.field:focus, textarea.field:focus { outline:none; border-color: var(--main
     var ctx = ctxOf(el.dataset.kind || '', el);
     if (!el.checked) return;
     if (label.classList.contains('cross')) sad(label, ctx); else celebrate(label, ctx);
+  });
+})();
+</script>
+<script>
+(function(){
+  var data = window.COOK_DATA || {};
+  var modal = document.getElementById('cook-modal');
+  if (!modal) return;
+  var dialog = modal.querySelector('.cook-dialog');
+  var lastFocus = null;
+  function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function open(id){
+    var r = data[id]; if (!r) return;
+    lastFocus = document.activeElement;
+    dialog.querySelector('h2').textContent = r.name;
+    dialog.querySelector('.cook-sub').textContent = r.summary;
+    dialog.querySelector('[data-cook-ing]').innerHTML = r.ing.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
+    dialog.querySelector('[data-cook-steps]').innerHTML = r.steps.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    dialog.querySelector('.cook-close').focus();
+  }
+  function close(){
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-cook]');
+    if (btn) { open(btn.getAttribute('data-cook')); return; }
+    if (e.target === modal || e.target.closest('.cook-close') || e.target.closest('.cook-done')) close();
+  });
+  document.addEventListener('keydown', function(e){
+    if (!modal.hidden && e.key === 'Escape') close();
+    if (!modal.hidden && e.key === 'Tab') {
+      var f = dialog.querySelectorAll('button'); if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
   });
 })();
 </script>
