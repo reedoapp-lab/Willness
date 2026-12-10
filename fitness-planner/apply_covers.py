@@ -1,11 +1,10 @@
 """Replace page 1 of each printable PDF with its cover from assets/covers/.
 
-Run after build_fitness.py. Uses poppler's pdfseparate and pdfunite.
+Run after build_fitness.py. Needs pypdf (pip install pypdf).
+Only page 1 is swapped; the other pages are copied as they are.
 """
-import glob
 import os
-import subprocess
-import tempfile
+from pypdf import PdfReader, PdfWriter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COVERS = {
@@ -16,14 +15,15 @@ COVERS = {
 
 
 def apply(pdf_path, cover_path):
-    with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(["pdfseparate", "-f", "2", "-l", "9999", pdf_path, os.path.join(tmp, "p-%d.pdf")],
-                       check=False, capture_output=True)
-        inner = sorted(glob.glob(os.path.join(tmp, "p-*.pdf")),
-                       key=lambda p: int(os.path.basename(p)[2:-4]))
-        out = os.path.join(tmp, "out.pdf")
-        subprocess.run(["pdfunite", cover_path, *inner, out], check=True)
-        os.replace(out, pdf_path)
+    planner = PdfReader(pdf_path)
+    cover = PdfReader(cover_path).pages[0]
+    writer = PdfWriter(clone_from=planner)
+    writer.insert_page(cover, 0)  # new cover in front
+    writer.remove_page(1)         # drop the old first page; the rest stays as it was
+    tmp = pdf_path + ".tmp"
+    with open(tmp, "wb") as fh:
+        writer.write(fh)
+    os.replace(tmp, pdf_path)
 
 
 if __name__ == "__main__":
