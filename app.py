@@ -51,7 +51,11 @@ EDITIONS = {
               "gumroad_env": "GUMROAD_PRODUCT_VEGAN"},
     "meat": {"title": "Meat Lovers Edition", "colour": "#B71C1C", "pdf": "Willness-Fit-Planner-2027-Meat-Lovers-RED.pdf",
              "gumroad_env": "GUMROAD_PRODUCT_MEAT"},
+    "bundle": {"title": "All-in-One Bundle", "colour": "#2B2B2B", "pdf": None,
+               "gumroad_env": "GUMROAD_PRODUCT_BUNDLE"},
 }
+PLANNER_EDITIONS = ["vegetarian", "vegan", "meat"]  # the bundle unlocks all three
+BUNDLE_PDFS = [EDITIONS[e]["pdf"] for e in PLANNER_EDITIONS]
 MAX_STATE_BYTES = 2_000_000
 
 
@@ -189,13 +193,27 @@ def require_user():
     return user
 
 
+def owned_editions(user):
+    """Editions the user bought directly, e.g. {'vegan'} or {'bundle'}."""
+    with db() as conn:
+        rows = conn.execute("SELECT edition FROM entitlements WHERE user_id = ? ORDER BY edition",
+                            (user["id"],)).fetchall()
+    return [r["edition"] for r in rows]
+
+
+def access_editions(user):
+    """Everything the user can open: owned editions, plus the three planners if they own the bundle."""
+    owned = owned_editions(user)
+    access = set(owned)
+    if "bundle" in access:
+        access.update(PLANNER_EDITIONS)
+    return access
+
+
 def require_edition(user, edition):
     if edition not in EDITIONS:
         abort(404)
-    with db() as conn:
-        row = conn.execute("SELECT 1 FROM entitlements WHERE user_id = ? AND edition = ?",
-                           (user["id"], edition)).fetchone()
-    if row is None:
+    if edition not in access_editions(user):
         abort(403)
 
 
@@ -302,7 +320,7 @@ qr{display:block}
   <p class="muted">Paste the licence key from your Gumroad receipt and choose the edition you bought.</p>
   <form id="activate">
    <select name="edition" style="padding:10px;border:2px solid #ddd;border-radius:10px;font:inherit">
-     <option value="vegetarian">Vegetarian (green)</option><option value="vegan">Vegan (orange)</option><option value="meat">Meat lovers (red)</option>
+     <option value="vegetarian">Vegetarian (green)</option><option value="vegan">Vegan (orange)</option><option value="meat">Meat lovers (red)</option><option value="bundle">All-in-One Bundle</option>
    </select>
    <input name="license_key" placeholder="Licence key" required>
    <button style="margin-top:8px;background:#2b2b2b;color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer">Unlock</button>
@@ -316,7 +334,7 @@ qr{display:block}
  </div>
 </main>
 <script>
-const EDITIONS={vegetarian:{t:'Vegetarian Edition',c:'#2E8B57'},vegan:{t:'Vegan Edition',c:'#E8771E'},meat:{t:'Meat Lovers Edition',c:'#B71C1C'}};
+const EDITIONS={vegetarian:{t:'Vegetarian Edition',c:'#2E8B57'},vegan:{t:'Vegan Edition',c:'#E8771E'},meat:{t:'Meat Lovers Edition',c:'#B71C1C'},bundle:{t:'All-in-One Bundle',c:'#2B2B2B'}};
 async function load(){
  const me=await (await fetch('/api/me')).json();
  document.getElementById('who').textContent=me.email;
@@ -324,7 +342,7 @@ async function load(){
  if(!me.editions.length){list.innerHTML='<p class="muted">No editions unlocked yet. Add your licence key below.</p>';return;}
  list.innerHTML=me.editions.map(k=>`<div class="card ed" style="--c:${EDITIONS[k].c}">
    <h3 style="margin:0">${EDITIONS[k].t}</h3>
-   <div class="btns"><a class="solid" href="/planner/${k}">Open planner</a><a href="/download/${k}">Download PDF</a></div></div>`).join('');
+   <div class="btns">${k==='bundle'?'<a class="solid" href="/planner/bundle">Open planners</a><a href="/download/bundle">Download all (ZIP)</a>':'<a class="solid" href="/planner/'+k+'">Open planner</a><a href="/download/'+k+'">Download PDF</a>'}</div></div>`).join('');
 }
 document.getElementById('activate').addEventListener('submit',async e=>{e.preventDefault();
  const body=Object.fromEntries(new FormData(e.target));
@@ -355,13 +373,46 @@ def member_app():
 def planner(edition):
     user = require_user()
     require_edition(user, edition)
+    if edition == "bundle":
+        return bundle_chooser()
     return send_from_directory(PLANNER_DIR, f"{edition}.html")
+
+
+def bundle_chooser():
+    links = "".join(
+        f'<a class="pick" style="--c:{EDITIONS[e]["colour"]}" href="/planner/{e}">'
+        f'<strong>{EDITIONS[e]["title"]}</strong><span>Open planner</span></a>'
+        for e in PLANNER_EDITIONS)
+    return (f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>All-in-One Bundle · Willness</title>
+<link rel="icon" href="/static/willness-logo.png">
+<style>body{{font-family:system-ui,sans-serif;background:#fbf6ec;color:#2b2b2b;margin:0}}
+header{{background:#2b2b2b;color:#fff;padding:18px 24px}}header a{{color:#fff}}
+main{{max-width:720px;margin:32px auto;padding:0 20px}}h1{{font-size:26px;margin:0 0 8px}}
+.pick{{display:flex;justify-content:space-between;align-items:center;background:var(--c);color:#fff;
+text-decoration:none;border-radius:16px;padding:20px 22px;margin:14px 0;font-size:18px}}
+.pick span{{font-weight:700;background:#fff;color:#2b2b2b;border-radius:30px;padding:8px 16px;font-size:15px}}
+.zip{{display:inline-block;margin-top:12px;color:#2b2b2b;font-weight:700}}</style></head><body>
+<header><a href="/app">&larr; My planners</a></header><main>
+<h1>All-in-One Bundle</h1><p>Pick an edition to open its planner. Your ticks and crosses are saved to your account.</p>
+{links}
+<a class="zip" href="/download/bundle">Download all three PDFs (ZIP)</a>
+</main></body></html>""")
 
 
 @app.route("/download/<edition>")
 def download(edition):
     user = require_user()
     require_edition(user, edition)
+    if edition == "bundle":
+        import zipfile
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+            for name in BUNDLE_PDFS:
+                zf.write(os.path.join(PDF_DIR, name), arcname=name)
+        buf.seek(0)
+        return send_file(buf, mimetype="application/zip", as_attachment=True,
+                         download_name="Willness-Fit-Planner-2027-All-in-One.zip")
     return send_from_directory(PDF_DIR, EDITIONS[edition]["pdf"], as_attachment=True)
 
 
@@ -420,9 +471,8 @@ def api_logout():
 @app.get("/api/me")
 def api_me():
     user = require_user()
-    with db() as conn:
-        rows = conn.execute("SELECT edition FROM entitlements WHERE user_id = ? ORDER BY edition", (user["id"],)).fetchall()
-    return jsonify(email=user["email"], editions=[r["edition"] for r in rows])
+    return jsonify(email=user["email"], editions=owned_editions(user),
+                   access=sorted(access_editions(user)))
 
 
 @app.post("/api/activate")

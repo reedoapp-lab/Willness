@@ -437,21 +437,30 @@ def pill(c, x, y, text, colour):
 
 
 def tick(c, ed, x, y, size=13, kind="check", name=None):
-    c.acroForm.checkbox(name=name or uid("cb"), tooltip=kind, x=x, y=y, size=size,
-                        buttonStyle=kind, borderColor=HexColor(ed["main"]), fillColor=white,
-                        textColor=HexColor(ed["main"]), borderWidth=1, forceBorder=True, checked=False)
+    """Printed tick/cross box for pen use (no form fields)."""
+    c.saveState()
+    c.setStrokeColor(HexColor(ed["main"]))
+    c.setLineWidth(1.1)
+    c.rect(x, y, size, size, stroke=1, fill=0)
+    c.restoreState()
 
 
 def field(c, x, y, w, h=15, size=10, name=None):
-    c.acroForm.textfield(name=name or uid("tf"), tooltip="Type here", x=x, y=y, width=w, height=h,
-                         borderStyle="underlined", borderWidth=0.6, borderColor=GRID,
-                         textColor=INK, fontName="Helvetica", fontSize=size, forceBorder=True)
+    """Printed writing line for pen use."""
+    c.saveState()
+    c.setStrokeColor(GRID)
+    c.setLineWidth(0.6)
+    c.line(x, y, x + w, y)
+    c.restoreState()
 
 
 def box_field(c, x, y, w, h, name=None):
-    c.acroForm.textfield(name=name or uid("area"), tooltip="Type here", x=x, y=y, width=w, height=h,
-                         borderStyle="solid", borderWidth=0.6, borderColor=GRID, textColor=INK,
-                         fontName="Helvetica", fontSize=10, fieldFlags="multiline", forceBorder=True)
+    """Printed open box for pen notes."""
+    c.saveState()
+    c.setStrokeColor(GRID)
+    c.setLineWidth(0.6)
+    c.rect(x, y, w, h, stroke=1, fill=0)
+    c.restoreState()
 
 
 def dotted(c):
@@ -743,7 +752,7 @@ def cover(c, ed, key):
     c.setFont("Body-Bold", 15)
     c.drawString(40, 112, "GYM  ·  MEAL PREP  ·  SEASONAL RECIPES  ·  TICK & TRACK")
     c.setFont("Body", 11)
-    c.drawString(40, 84, "Print at 100 % on A4 or US Letter, or type into the fields in any PDF viewer.")
+    c.drawString(40, 84, "Print at 100 % on A4 or US Letter. Track with a pen. Your digital progress lives in the Willness app.")
     # logo on a white card, top-left
     c.setFillColor(white)
     c.roundRect(40, H - 210, 330, 160, 22, stroke=0, fill=1)
@@ -758,7 +767,7 @@ def cover(c, ed, key):
     icon(c, ed["icon"], W - 200, H - 360, 150, "#FFFFFF")
     c.setFillColor(white)
     c.setFont("Body-Bold", 13)
-    c.drawRightString(W - 40, 262, "142 PAGES  ·  A4  ·  FILLABLE")
+    c.drawRightString(W - 40, 262, "142 PAGES  ·  A4  ·  PRINT & PEN")
     c.showPage()
 
 
@@ -766,7 +775,7 @@ def howto(c, ed):
     header(c, ed, "How to use this planner", "Read this first. It takes two minutes.")
     steps = [
         "Your edition: green = vegetarian, orange = vegan, red = meat lovers. Each edition has recipes that match its diet.",
-        "Print at 100 % on A4, or open the PDF in a viewer and click any field to type.",
+        "Print at 100 % on A4. Tick with a pen: a tick means done, a cross means missed. Need to edit? Use the Willness app.",
         "Tick (✓) = done.  Cross (✗) = missed or skipped. Be honest. It is how you improve.",
         "Recipes are grouped by season (Winter, Spring, Summer, Autumn). Repeat any recipe as often as you like.",
         "Each weekly meal page suggests two recipes from the current season. Use them, swap them or ignore them.",
@@ -835,8 +844,10 @@ def season_overview(c, ed, key, season):
     recipes = RECIPES[key][season]
     for i, r in enumerate(recipes):
         top = H - 120 - i * 165
-        c.setFillColor(HexColor(ed["tint"]))
-        c.roundRect(40, top - 150, W - 80, 150, 12, stroke=0, fill=1)
+        c.setFillColor(white)
+        c.setStrokeColor(HexColor(ed["main"]))
+        c.setLineWidth(0.8)
+        c.roundRect(40, top - 150, W - 80, 150, 12, stroke=1, fill=1)
         c.setFillColor(HexColor(colour))
         c.roundRect(40, top - 150, 8, 150, 4, stroke=0, fill=1)
         c.setFillColor(INK)
@@ -868,8 +879,10 @@ def recipe_card(c, ed, key, season, r):
     bw = (W - 80 - 30) / 4
     for i, (val, lbl) in enumerate(stats):
         x = 40 + i * (bw + 10)
-        c.setFillColor(HexColor(ed["tint"]))
-        c.roundRect(x, H - 175, bw, 56, 10, stroke=0, fill=1)
+        c.setFillColor(white)
+        c.setStrokeColor(HexColor(ed["main"]))
+        c.setLineWidth(0.8)
+        c.roundRect(x, H - 175, bw, 56, 10, stroke=1, fill=1)
         c.setFillColor(HexColor(colour if lbl != "kcal" else ed["main"]))
         c.setFont("Serif-Bold", 20)
         c.drawCentredString(x + bw / 2, H - 146, val)

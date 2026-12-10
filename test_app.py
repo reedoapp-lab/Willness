@@ -46,6 +46,34 @@ class FlowTests(unittest.TestCase):
         r = self.client.post("/api/login", json={"email": self.email, "password": "wrong-password"})
         self.assertEqual(r.status_code, 401)
 
+    def test_bundle_unlocks_all_three_planners_and_zip(self):
+        import io, zipfile
+        self.register()
+        r = self.client.post("/api/activate", json={"edition": "bundle",
+                                                    "license_key": "TEST-BUNDLE-" + RUN + "-0001"})
+        self.assertEqual(r.status_code, 200)
+        me = self.client.get("/api/me").get_json()
+        self.assertEqual(me["editions"], ["bundle"])
+        self.assertEqual(sorted(me["access"]), ["bundle", "meat", "vegan", "vegetarian"])
+        for e in ("vegetarian", "vegan", "meat"):
+            self.assertNotEqual(self.client.get(f"/planner/{e}").status_code, 403)
+            self.assertEqual(self.client.get(f"/download/{e}").status_code, 200)
+        chooser = self.client.get("/planner/bundle")
+        self.assertEqual(chooser.status_code, 200)
+        self.assertIn(b"All-in-One Bundle", chooser.data)
+        z = self.client.get("/download/bundle")
+        self.assertEqual(z.status_code, 200)
+        names = zipfile.ZipFile(io.BytesIO(z.data)).namelist()
+        self.assertEqual(len(names), 3)
+
+    def test_single_edition_does_not_open_bundle(self):
+        self.register()
+        self.client.post("/api/activate", json={"edition": "vegan",
+                                                "license_key": "TEST-VEGAN-" + RUN + "-0002"})
+        self.assertEqual(self.client.get("/planner/bundle").status_code, 403)
+        self.assertEqual(self.client.get("/download/bundle").status_code, 403)
+        self.assertEqual(self.client.get("/planner/meat").status_code, 403)
+
     def test_planner_blocked_until_purchase_unlocks_it(self):
         self.register()
         self.assertEqual(self.client.get("/planner/vegetarian").status_code, 403)
