@@ -119,7 +119,15 @@ ul.groc li.gl .field { flex:1; }
 .sugg { background:var(--tint); border-radius:12px; padding:10px 14px; margin-bottom:10px; font-weight:700; }
 .bar { height:12px; background:var(--line); border-radius:999px; overflow:hidden; margin-top:8px; }
 .bar i { display:block; height:100%; width:0; background:var(--main); transition: width .3s ease; }
-.note-dots { background-image: radial-gradient(#cfc7b5 1.1px, transparent 1.2px); background-size: 18px 18px; min-height:420px; border-radius:12px; border:2px dashed var(--line); }
+.pad-help { color:var(--soft); margin:-4px 0 12px; }
+.notepad { display:block; width:100%; min-height:560px; resize:vertical; font:inherit; font-size:1.08rem; line-height:32px;
+  padding:6px 18px 6px 64px; border:2px solid var(--line); border-radius:14px; color:var(--ink); background-color:#fffef9;
+  background-image: linear-gradient(90deg, transparent 52px, #f0a3a3 52px, #f0a3a3 53px, transparent 53px),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #d8cfbb 31px, #d8cfbb 32px);
+  background-attachment: local; background-position: 0 6px; transition: border-color .18s ease, box-shadow .18s ease; }
+.notepad:hover { border-color: var(--main); }
+.notepad:focus { outline:none; border-color: var(--main); box-shadow: 0 0 0 4px var(--tint); }
+.notepad::placeholder { color:#9b9384; }
 .brand { font-family:'Fraunces', Georgia, serif; color:var(--main); font-size:1.1rem; margin-right:6px; }
 .print-foot { display:none; }
 .foot { text-align:center; color:var(--soft); font-size:.9rem; margin-top:30px; }
@@ -144,7 +152,8 @@ ul.groc li.gl .field { flex:1; }
   details.week > summary { background: var(--tint) !important; }
   .week-page { break-before: page; }
   table.t td { padding:3px 3px; }
-  .note-dots { border:1px solid #bbb; }
+  .notepad { border:1px solid #bbb; min-height:180mm; }
+  .pad-help { display:none; }
   .print-foot { display:block; position:fixed; bottom:0; left:0; right:0; text-align:center; font-size:9pt; color:#777; }
 }
 """
@@ -440,7 +449,6 @@ def cover(ed, key):
 <header class="hero" style="--main:{ed['main']};--tint:{ed['tint']}">
   <div class="logo-plate"><img src="{LOGO_SRC}" alt="Willness 2027"></div>
   <span class="badge">{esc(ed['title'])}</span>
-  <div>{dumbbell_svg('#fff')}</div>
   <div>{icon_svg(ed['icon'], '#fff')}</div>
   <p class="quote">Plan the training. Prep the plate. Track the wins.</p>
 </header>"""
@@ -649,10 +657,14 @@ def page(key, sync_url=None):
            f'<button id="print-btn" type="button">Print / Save PDF</button>'
            f'<button id="reset-btn" type="button">Reset my ticks</button></nav>')
     css_vars = f":root{{--main:{main};--tint:{ed['tint']};--cur:{dumbbell_cursor(main)};}}\n"
-    notes = ('<section class="card section-break"><h2>Notes</h2><div class="note-dots" '
-             'style="min-height:520px"></div></section>'
-             '<section class="card section-break"><h2>Ideas and reflections</h2><div class="note-dots" '
-             'style="min-height:520px"></div></section>')
+    notes = ('<section class="card section-break"><h2>Notes</h2>'
+             '<p class="pad-help">Write anything you want to remember. Saved automatically in this browser.</p>'
+             '<textarea class="notepad" data-id="notes-pad" aria-label="Notes" '
+             'placeholder="Start writing…"></textarea></section>'
+             '<section class="card section-break"><h2>Ideas and reflections</h2>'
+             '<p class="pad-help">Ideas, wins and things to change next time.</p>'
+             '<textarea class="notepad" data-id="ideas-pad" aria-label="Ideas and reflections" '
+             'placeholder="Start writing…"></textarea></section>')
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
