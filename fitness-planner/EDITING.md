@@ -29,3 +29,10 @@ Covers live in `assets/covers/`. To change a cover, replace that file and rerun 
 ## Notes
 - Tick and cross boxes and text fields are PDF form fields. They keep working after you rebuild.
 - Calories and macros are estimates. Check them before you publish changes to recipes.
+
+## EPUB versions
+```bash
+cd fitness-planner
+python3 build_epub.py   # writes one fixed-layout EPUB per edition into epub/
+```
+The EPUBs are fixed-layout, so each page looks like the PDF page. They are build outputs and are not committed to git.
