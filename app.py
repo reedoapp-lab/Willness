@@ -112,10 +112,20 @@ class _PgConn:
         self.conn.close()
 
 
+def _clean_db_url(url):
+    """Drop query parameters libpq rejects (Supabase adds 'supa'), keep the rest."""
+    if not url:
+        return url
+    from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+    parts = urlsplit(url)
+    params = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k != "supa"]
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(params), parts.fragment))
+
+
 @contextmanager
 def db():
     """Open a connection, commit on success, roll back on error, always close."""
-    url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+    url = _clean_db_url(os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL"))
     if url:
         conn = _PgConn(psycopg.connect(url, row_factory=dict_row, prepare_threshold=None))  # pooler-safe
     else:
