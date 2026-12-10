@@ -39,6 +39,7 @@ for _name, _file in [
     pdfmetrics.registerFont(TTFont(_name, FD + _file + ".ttf"))
 
 W, H = A4
+pdfmetrics.registerFont(TTFont("Display", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"))
 HERE = os.path.dirname(os.path.abspath(__file__))
 INK = HexColor("#2B2B2B")
 SOFT = HexColor("#6E6E6E")
@@ -404,16 +405,26 @@ def centred_quote(c, text, cx, y_top, max_width, size=13, color=INK):
 
 def header(c, ed, title, sub=None, max_w=W - 80):
     c.setFillColor(HexColor(ed["main"]))
-    c.rect(0, H - 100, W, 100, stroke=0, fill=1)
-    size = 28
-    while stringWidth(title, "Serif-Bold", size) > max_w and size > 16:
+    c.rect(0, H - 104, W, 104, stroke=0, fill=1)
+    # diagonal sport stripe
+    c.setFillColor(HexColor("#2B2B2B"))
+    p = c.beginPath()
+    p.moveTo(W - 230, H - 104); p.lineTo(W - 150, H - 104); p.lineTo(W - 250, H); p.lineTo(W - 330, H)
+    p.close(); c.drawPath(p, stroke=0, fill=1)
+    c.setFillColor(HexColor(ed["tint"]))
+    p = c.beginPath()
+    p.moveTo(W - 150, H - 104); p.lineTo(W - 138, H - 104); p.lineTo(W - 238, H); p.lineTo(W - 250, H)
+    p.close(); c.drawPath(p, stroke=0, fill=1)
+    text = title.upper()
+    size = 24
+    while stringWidth(text, "Display", size) > max_w - 260 and size > 12:
         size -= 1
     c.setFillColor(white)
-    c.setFont("Serif-Bold", size)
-    c.drawString(40, H - 56, title)
+    c.setFont("Display", size)
+    c.drawString(40, H - 60, text)
     if sub:
-        c.setFont("Body", 12)
-        c.drawString(40, H - 78, sub)
+        c.setFont("Body-Bold", 12)
+        c.drawString(40, H - 82, sub)
 
 
 def pill(c, x, y, text, colour):
@@ -708,30 +719,46 @@ def meal_art(c, recipe, ed, cx, cy, s):
 
 def cover(c, ed, key):
     main = HexColor(ed["main"])
+    tint = HexColor(ed["tint"])
+    ink = HexColor("#2B2B2B")
     c.setFillColor(main)
     c.rect(0, 0, W, H, stroke=0, fill=1)
-    c.setFillColor(HexColor(ed["tint"]))
-    c.circle(W - 40, H - 40, 140, stroke=0, fill=1)
-    c.circle(20, 120, 90, stroke=0, fill=1)
+    # diagonal speed stripes
+    c.setFillColor(tint)
+    for i in range(7):
+        x0 = -200 + i * 90
+        p = c.beginPath()
+        p.moveTo(x0, 0); p.lineTo(x0 + 34, 0); p.lineTo(x0 + 34 + 620, H); p.lineTo(x0 + 620, H)
+        p.close(); c.drawPath(p, stroke=0, fill=1)
+    # solid black base band with the title
+    c.setFillColor(ink)
+    c.rect(0, 0, W, 300, stroke=0, fill=1)
     c.setFillColor(white)
-    c.roundRect(40, 120, W - 80, H - 240, 26, stroke=0, fill=1)
+    c.setFont("Display", 58)
+    c.drawString(40, 218, "FIT PLANNER")
     c.setFillColor(main)
+    c.setFont("Display", 58)
+    c.drawString(40, 146, "2027")
+    c.setFillColor(white)
+    c.setFont("Body-Bold", 15)
+    c.drawString(40, 112, "GYM  ·  MEAL PREP  ·  SEASONAL RECIPES  ·  TICK & TRACK")
+    c.setFont("Body", 11)
+    c.drawString(40, 84, "Print at 100 % on A4 or US Letter, or type into the fields in any PDF viewer.")
+    # logo on a white card, top-left
+    c.setFillColor(white)
+    c.roundRect(40, H - 210, 330, 160, 22, stroke=0, fill=1)
+    c.drawImage(LOGO_PATH, 58, H - 196, width=294, height=128, mask="auto")
+    # edition badge
+    pill_w = stringWidth(ed["title"].upper(), "Display", 17) + 36
+    c.setFillColor(ink)
+    c.roundRect(40, H - 260, pill_w, 34, 17, stroke=0, fill=1)
+    c.setFillColor(white)
+    c.setFont("Display", 17)
+    c.drawString(58, H - 249, ed["title"].upper())
+    icon(c, ed["icon"], W - 200, H - 360, 150, "#FFFFFF")
+    c.setFillColor(white)
     c.setFont("Body-Bold", 13)
-    c.drawCentredString(W / 2, H - 150, "PRINTABLE  ·  FILLABLE  ·  A4")
-    c.drawImage(LOGO_PATH, W / 2 - 150, H - 326, width=300, height=161, mask="auto")
-    pill_w = stringWidth(ed["title"], "Body-Bold", 16) + 40
-    c.roundRect(W / 2 - pill_w / 2, H - 366, pill_w, 30, 15, stroke=0, fill=1)
-    c.setFillColor(white)
-    c.setFont("Body-Bold", 16)
-    c.drawCentredString(W / 2, H - 357, ed["title"])
-    icon(c, ed["icon"], W / 2 - 25, H - 480, 60, ed["main"])
-    centred_quote(c, "Plan the training. Prep the plate. Track the wins.", W / 2, 260, 380, size=16)
-    c.setFillColor(SOFT)
-    c.setFont("Body", 12)
-    c.drawCentredString(W / 2, 190, "Fit Planner 2027  ·  Gym planner  ·  Meal prep  ·  Seasonal recipes  ·  Tick and track")
-    c.setFillColor(white)
-    c.setFont("Body", 10)
-    c.drawCentredString(W / 2, 70, "Print at 100 % on A4 or US Letter, or type into the fields in any PDF viewer.")
+    c.drawRightString(W - 40, 262, "142 PAGES  ·  A4  ·  FILLABLE")
     c.showPage()
 
 
