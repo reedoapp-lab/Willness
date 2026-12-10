@@ -20,7 +20,11 @@ cd fitness-planner
 python3 build_fitness.py   # PDFs
 python3 build_html.py      # browser planners
 ```
-Then copy the PDFs into `../pdfs/` so the member app serves the new versions.
+Then add the cover pages and copy the PDFs into `../pdfs/` so the member app serves the new versions:
+```bash
+python3 apply_covers.py   # puts assets/covers/*.pdf on page 1 of each planner
+```
+Covers live in `assets/covers/`. To change a cover, replace that file and rerun `apply_covers.py`.
 
 ## Notes
 - Tick and cross boxes and text fields are PDF form fields. They keep working after you rebuild.
