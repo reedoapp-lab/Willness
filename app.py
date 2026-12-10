@@ -31,6 +31,7 @@ from datetime import datetime, timezone
 
 import qrcode
 import requests
+import ui
 from flask import (Flask, abort, jsonify, redirect, request, send_file, send_from_directory,
                    session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -255,118 +256,18 @@ def verify_licence(edition, licence_key):
 
 # ---------- pages ----------
 
-LANDING = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Willness · Member area</title><link rel="icon" href="/static/willness-logo.png">
-<style>
-body{margin:0;font-family:Nunito,'Segoe UI',system-ui,sans-serif;background:#f6f2ea;color:#2b2b2b}
-header{background:#2b2b2b;color:#fff;padding:28px 20px;text-align:center}
-h1{font-family:Georgia,serif;margin:0;font-size:2rem} main{max-width:520px;margin:24px auto;padding:0 16px}
-.card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 6px 20px rgba(0,0,0,.06);margin-bottom:18px}
-label{display:block;font-weight:700;margin:10px 0 4px} input{width:100%;box-sizing:border-box;padding:10px;border:2px solid #ddd;border-radius:10px;font:inherit}
-button{margin-top:14px;background:#2b2b2b;color:#fff;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}
-.msg{margin-top:10px;font-weight:700} .err{color:#b71c1c} .ok{color:#2e7d32}
-.muted{color:#666;font-size:.95rem}
-</style></head><body>
-<header><img src="/static/willness-logo.png" alt="Willness 2027" style="height:96px;background:#fff;border-radius:18px;padding:8px 14px"><div style="margin-top:10px">Fit Planner 2027 · Member area · sign in to continue your journey</div></header>
-<main>
- <div class="card">
-  <h2 style="margin-top:0">Sign in</h2>
-  <form id="login"><label>Email</label><input name="email" type="email" required autocomplete="email">
-  <label>Password</label><input name="password" type="password" required autocomplete="current-password">
-  <button>Sign in</button></form>
-  <div class="msg" id="msg-login"></div>
- </div>
- <div class="card">
-  <h2 style="margin-top:0">New here?</h2>
-  <p class="muted">Create an account, then enter the licence key from your Gumroad or Etsy receipt.</p>
-  <form id="register"><label>Email</label><input name="email" type="email" required autocomplete="email">
-  <label>Password (at least 8 characters)</label><input name="password" type="password" minlength="8" required autocomplete="new-password">
-  <button>Create account</button></form>
-  <div class="msg" id="msg-register"></div>
- </div>
-</main>
-<script>
-async function post(url, body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- const j=await r.json().catch(()=>({})); return {ok:r.ok,data:j};}
-function bind(id,url,target){document.getElementById(id).addEventListener('submit',async e=>{e.preventDefault();
- const f=new FormData(e.target);const res=await post(url,Object.fromEntries(f));
- const m=document.getElementById(target);
- if(res.ok){location.href='/app';} else {m.className='msg err';m.textContent=res.data.error||'Something went wrong.';}});}
-bind('login','/api/login','msg-login'); bind('register','/api/register','msg-register');
-</script></body></html>"""
-
-APP_PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>My planners · Willness</title><link rel="icon" href="/static/willness-logo.png">
-<style>
-body{margin:0;font-family:Nunito,'Segoe UI',system-ui,sans-serif;background:#f6f2ea;color:#2b2b2b}
-header{background:#2b2b2b;color:#fff;padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-h1{font-family:Georgia,serif;margin:0;font-size:1.6rem} main{max-width:760px;margin:24px auto;padding:0 16px}
-.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 6px 20px rgba(0,0,0,.06);margin-bottom:18px}
-.ed{border-left:8px solid var(--c);} .btns a,.btns button{display:inline-block;margin:6px 8px 0 0;padding:9px 14px;border-radius:10px;
- font-weight:800;text-decoration:none;border:2px solid var(--c);color:var(--c);background:#fff;cursor:pointer;font:inherit}
-.btns a.solid{background:var(--c);color:#fff}
-input{padding:10px;border:2px solid #ddd;border-radius:10px;font:inherit;width:min(100%,360px)}
-.msg{margin-top:8px;font-weight:700}.err{color:#b71c1c}.ok{color:#2e7d32}.muted{color:#666}
-qr{display:block}
-</style></head><body>
-<header><div style="display:flex;align-items:center;gap:12px"><img src="/static/willness-logo.png" alt="Willness 2027" style="height:44px;background:#fff;border-radius:10px;padding:4px 8px"><h1>My planners</h1></div><div><span id="who"></span> &nbsp;<button onclick="logout()" style="background:#fff;color:#2b2b2b;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;cursor:pointer">Sign out</button></div></header>
-<main>
- <div class="card">
-  <h2 style="margin-top:0">Your editions</h2>
-  <div id="list"><p class="muted">Loading…</p></div>
- </div>
- <div class="card">
-  <h2 style="margin-top:0">Add a purchase</h2>
-  <p class="muted">Paste the licence key from your Gumroad receipt and choose the edition you bought.</p>
-  <form id="activate">
-   <select name="edition" style="padding:10px;border:2px solid #ddd;border-radius:10px;font:inherit">
-     <option value="vegetarian">Vegetarian (green)</option><option value="vegan">Vegan (orange)</option><option value="meat">Meat lovers (red)</option><option value="bundle">All-in-One Bundle</option>
-   </select>
-   <input name="license_key" placeholder="Licence key" required>
-   <button style="margin-top:8px;background:#2b2b2b;color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer">Unlock</button>
-  </form>
-  <div class="msg" id="act-msg"></div>
- </div>
- <div class="card">
-  <h2 style="margin-top:0">Share with a friend</h2>
-  <p class="muted">Scan this code on any phone to open the app.</p>
-  <img src="/qr.png" alt="QR code for the Willness app" width="180" height="180">
- </div>
-</main>
-<script>
-const EDITIONS={vegetarian:{t:'Vegetarian Edition',c:'#2E8B57'},vegan:{t:'Vegan Edition',c:'#E8771E'},meat:{t:'Meat Lovers Edition',c:'#B71C1C'},bundle:{t:'All-in-One Bundle',c:'#2B2B2B'}};
-async function load(){
- const me=await (await fetch('/api/me')).json();
- document.getElementById('who').textContent=me.email;
- const list=document.getElementById('list');
- if(!me.editions.length){list.innerHTML='<p class="muted">No editions unlocked yet. Add your licence key below.</p>';return;}
- list.innerHTML=me.editions.map(k=>`<div class="card ed" style="--c:${EDITIONS[k].c}">
-   <h3 style="margin:0">${EDITIONS[k].t}</h3>
-   <div class="btns">${k==='bundle'?'<a class="solid" href="/planner/bundle">Open planners</a><a href="/download/bundle">Download all (ZIP)</a>':'<a class="solid" href="/planner/'+k+'">Open planner</a><a href="/download/'+k+'">Download PDF</a>'}</div></div>`).join('');
-}
-document.getElementById('activate').addEventListener('submit',async e=>{e.preventDefault();
- const body=Object.fromEntries(new FormData(e.target));
- const r=await fetch('/api/activate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- const j=await r.json().catch(()=>({}));const m=document.getElementById('act-msg');
- if(r.ok){m.className='msg ok';m.textContent='Unlocked. Your planner is ready.';e.target.reset();load();}
- else{m.className='msg err';m.textContent=j.error||'Could not unlock.';}});
-async function logout(){await fetch('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});location.href='/';}
-load();
-</script></body></html>"""
-
-
 @app.route("/")
 def index():
     if current_user():
         return redirect(url_for("member_app"))
-    return LANDING
+    return ui.landing_html()
 
 
 @app.route("/app")
 def member_app():
     if current_user() is None:
         return redirect(url_for("index"))
-    return APP_PAGE
+    return ui.app_html()
 
 
 @app.route("/planner/<edition>")
@@ -379,25 +280,7 @@ def planner(edition):
 
 
 def bundle_chooser():
-    links = "".join(
-        f'<a class="pick" style="--c:{EDITIONS[e]["colour"]}" href="/planner/{e}">'
-        f'<strong>{EDITIONS[e]["title"]}</strong><span>Open planner</span></a>'
-        for e in PLANNER_EDITIONS)
-    return (f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>All-in-One Bundle · Willness</title>
-<link rel="icon" href="/static/willness-logo.png">
-<style>body{{font-family:system-ui,sans-serif;background:#fbf6ec;color:#2b2b2b;margin:0}}
-header{{background:#2b2b2b;color:#fff;padding:18px 24px}}header a{{color:#fff}}
-main{{max-width:720px;margin:32px auto;padding:0 20px}}h1{{font-size:26px;margin:0 0 8px}}
-.pick{{display:flex;justify-content:space-between;align-items:center;background:var(--c);color:#fff;
-text-decoration:none;border-radius:16px;padding:20px 22px;margin:14px 0;font-size:18px}}
-.pick span{{font-weight:700;background:#fff;color:#2b2b2b;border-radius:30px;padding:8px 16px;font-size:15px}}
-.zip{{display:inline-block;margin-top:12px;color:#2b2b2b;font-weight:700}}</style></head><body>
-<header><a href="/app">&larr; My planners</a></header><main>
-<h1>All-in-One Bundle</h1><p>Pick an edition to open its planner. Your ticks and crosses are saved to your account.</p>
-{links}
-<a class="zip" href="/download/bundle">Download all three PDFs (ZIP)</a>
-</main></body></html>""")
+    return ui.bundle_html(EDITIONS, PLANNER_EDITIONS)
 
 
 @app.route("/download/<edition>")

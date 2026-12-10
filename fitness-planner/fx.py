@@ -289,6 +289,11 @@ FX_JS = r"""
 """
 
 PREMIUM_CSS = """
+/* 4K / UHD displays: scale the whole planner so it fills large screens; print stays at 100% */
+@media (min-width: 2200px) { body { zoom: 1.35; } .cover-hero, .hero { min-height: calc(100vh / 1.35 - 70px) !important; } }
+@media (min-width: 3000px) { body { zoom: 1.75; } .cover-hero, .hero { min-height: calc(100vh / 1.75 - 70px) !important; } }
+@media print { body { zoom: 1 !important; } }
+
 /* ---- premium finish: typography, depth, texture and detail ---- */
 @media screen {
   body { background:
