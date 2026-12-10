@@ -405,6 +405,113 @@ def app_html():
     return _page("My planners · Willness", APP_BODY, extra_css=APP_EXTRA, scripts=APP_JS)
 
 
+FINDER_CSS = """
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.chips .lbl{font-weight:900;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);align-self:center;margin-right:6px}
+.chip{border:1px solid rgba(40,20,30,.16);background:rgba(255,255,255,.8);border-radius:999px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer;color:var(--txt);transition:transform .2s,background .2s,color .2s}
+.chip:hover{transform:translateY(-2px)}
+.chip[aria-pressed=true]{background:var(--txt);color:#fff;border-color:var(--txt)}
+.chip:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.finder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;margin-top:20px}
+.rcp{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;font:inherit;color:var(--txt);border:1px solid #fff;border-radius:22px;padding:18px;cursor:pointer;
+  background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(255,255,255,.6));box-shadow:inset 0 1px 0 #fff,0 18px 36px -24px rgba(120,40,20,.35);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.rcp:hover{transform:translateY(-6px);box-shadow:inset 0 1px 0 #fff,0 30px 50px -24px rgba(120,40,20,.45)}
+.rcp:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.rcp .dt{display:inline-block;font-weight:900;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#fff;border-radius:999px;padding:4px 10px}
+.rcp .dt.Meat{background:#c62828}.rcp .dt.Vegetarian{background:#2e8b57}.rcp .dt.Vegan{background:#e8771e}
+.rcp h3{font-size:1.5rem;margin:10px 0 6px;line-height:1.1}
+.rcp .mc{color:var(--mute);font-weight:700;font-size:.9rem}
+.rcp .go{display:inline-block;margin-top:12px;font-weight:900;color:var(--accent)}
+.count{color:var(--mute);font-weight:800;margin-top:14px}
+.modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,12,16,.45);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.modal[hidden]{display:none}
+.mdlg{position:relative;width:min(640px,100%);max-height:86vh;overflow:auto;border-radius:26px;padding:30px;
+  background:linear-gradient(160deg,#fff,#fbf4ef);border:1px solid #fff;box-shadow:0 40px 80px -24px rgba(0,0,0,.45);animation:rise .35s cubic-bezier(.2,.9,.3,1.1) both}
+.mdlg h2{font-size:2.2rem;margin:0 44px 6px 0;color:var(--accent)}
+.mdlg h3{font-size:1.4rem;margin:18px 0 8px}
+.mdlg ul{margin:0;padding-left:20px;line-height:1.55}
+.mdlg ol{margin:0;padding:0;list-style:none;counter-reset:st}
+.mdlg ol li{counter-increment:st;position:relative;padding:0 0 12px 44px;line-height:1.55}
+.mdlg ol li::before{content:counter(st);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ff9a3c,#e4451c);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.mdlg .x{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(40,20,30,.2);background:#fff;font-size:1.3rem;font-weight:900;cursor:pointer;transition:transform .2s,background .2s,color .2s}
+.mdlg .x:hover{background:var(--txt);color:#fff;transform:rotate(90deg)}
+.mdlg .x:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+"""
+
+FINDER_BODY = """
+<section class="card rise" style="--d:.4s;margin-top:clamp(22px,3vw,36px)">
+  <div class="eyebrow">Recipe finder</div>
+  <h2 style="font-size:2.4rem;margin-top:8px">Eat meat some days and plants on others?</h2>
+  <p class="lead">Browse every recipe from all three planners in one place. Filter by diet and season, then open a recipe to see how to cook it.</p>
+  <div class="chips" role="group" aria-label="Filter by diet"><span class="lbl">Diet</span>
+    <button class="chip" type="button" data-diet="All" aria-pressed="true">All</button>
+    <button class="chip" type="button" data-diet="Meat" aria-pressed="false">Meat</button>
+    <button class="chip" type="button" data-diet="Vegetarian" aria-pressed="false">Vegetarian</button>
+    <button class="chip" type="button" data-diet="Vegan" aria-pressed="false">Vegan</button>
+  </div>
+  <div class="chips" role="group" aria-label="Filter by season" id="season-chips"><span class="lbl">Season</span>
+    <button class="chip" type="button" data-season="All" aria-pressed="true">All</button>
+  </div>
+  <p class="count" id="finder-count" role="status" aria-live="polite"></p>
+  <div class="finder-grid" id="finder-grid"></div>
+</section>
+<div class="modal" id="recipe-modal" hidden>
+  <div class="mdlg" role="dialog" aria-modal="true" aria-labelledby="rm-title">
+    <button class="x" type="button" aria-label="Close">&times;</button>
+    <span class="dt" id="rm-diet"></span>
+    <h2 id="rm-title"></h2>
+    <p class="lead" id="rm-macros"></p>
+    <h3>Ingredients</h3><ul id="rm-ing"></ul>
+    <h3>How to cook</h3><ol id="rm-steps"></ol>
+  </div>
+</div>
+"""
+
+FINDER_JS = """
+(function(){
+  var data=[], diet='All', season='All';
+  var grid=document.getElementById('finder-grid'), count=document.getElementById('finder-count');
+  var modal=document.getElementById('recipe-modal'), last=null;
+  function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function render(){
+    var list=data.filter(function(r){return (diet==='All'||r.diet===diet)&&(season==='All'||r.season===season);});
+    count.textContent=list.length+' recipe'+(list.length===1?'':'s');
+    grid.innerHTML=list.map(function(r,i){return '<button class="rcp tilt-sm rise" style="animation-delay:'+(Math.min(i,12)*0.04).toFixed(2)+'s" data-id="'+esc(r.id)+'">'+
+      '<span class="dt '+esc(r.diet)+'">'+esc(r.diet)+'</span><h3>'+esc(r.name)+'</h3>'+
+      '<div class="mc">'+r.kcal+' kcal · '+r.p+' g protein · '+r.c+' g carbs</div>'+
+      '<span class="go">How to cook &rarr;</span></button>';}).join('');
+  }
+  function setPressed(attr,val){document.querySelectorAll('[data-'+attr+']').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-'+attr)===val));});}
+  document.addEventListener('click',function(e){
+    var d=e.target.closest('[data-diet]'); if(d){diet=d.getAttribute('data-diet');setPressed('diet',diet);render();return;}
+    var s=e.target.closest('[data-season]'); if(s){season=s.getAttribute('data-season');setPressed('season',season);render();return;}
+    var c=e.target.closest('.rcp'); if(c){open(c.getAttribute('data-id'));return;}
+    if(e.target===modal||e.target.closest('.x')) close();
+  });
+  function open(id){
+    var r=data.find(function(x){return x.id===id;}); if(!r) return;
+    last=document.activeElement;
+    var dt=document.getElementById('rm-diet'); dt.textContent=r.diet; dt.className='dt '+r.diet;
+    document.getElementById('rm-title').textContent=r.name;
+    document.getElementById('rm-macros').textContent=r.kcal+' kcal · '+r.p+' g protein · '+r.c+' g carbs · '+r.f+' g fat per serving';
+    document.getElementById('rm-ing').innerHTML=r.ing.map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
+    document.getElementById('rm-steps').innerHTML=r.steps.map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
+    modal.hidden=false; document.body.style.overflow='hidden'; modal.querySelector('.x').focus();
+  }
+  function close(){modal.hidden=true;document.body.style.overflow='';if(last&&last.focus)last.focus();}
+  document.addEventListener('keydown',function(e){if(!modal.hidden&&e.key==='Escape')close();});
+  fetch('/static/recipes.json').then(function(r){return r.json();}).then(function(j){
+    data=j; var seasons=[]; j.forEach(function(r){if(seasons.indexOf(r.season)<0)seasons.push(r.season);});
+    var box=document.getElementById('season-chips');
+    seasons.forEach(function(s){var b=document.createElement('button');b.className='chip';b.type='button';b.setAttribute('data-season',s);b.setAttribute('aria-pressed','false');b.textContent=s;box.appendChild(b);});
+    render();
+  }).catch(function(){count.textContent='Recipes could not load. Refresh the page to try again.';});
+})();
+"""
+
+
 def bundle_html(editions, planner_editions):
     """editions: EDITIONS map; planner_editions: keys the bundle unlocks."""
     theme = {"vegetarian": "v-green", "vegan": "v-orange", "meat": "v-red"}
@@ -425,5 +532,6 @@ def bundle_html(editions, planner_editions):
         '<p class="lead">Each planner keeps its own ticks, crosses and notes. Your progress saves to your account.</p></section>'
         f'<div class="grid">{"".join(cards)}</div>'
         '<div class="rise" style="--d:.45s;margin-top:28px"><a class="btn gold" href="/download/bundle">Download all three PDFs (ZIP)</a></div>'
+        + FINDER_BODY +
         '</main>')
-    return _page("All-in-One Bundle · Willness", body, extra_css=APP_EXTRA, scripts="")
+    return _page("All-in-One Bundle · Willness", body, extra_css=APP_EXTRA + FINDER_CSS, scripts=FINDER_JS)
