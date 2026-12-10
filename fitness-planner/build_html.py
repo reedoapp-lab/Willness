@@ -19,6 +19,10 @@ from build_fitness import (EDITIONS, MONTH_NAMES, MONTH_QUOTES, RECIPES, SEASONS
 HERE = os.path.dirname(os.path.abspath(__file__))
 esc = html.escape
 
+import sys as _sys
+_sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fx import FX_CSS, FX_JS, dumbbell_cursor  # noqa: E402
+
 # Logo embedded as a data URI so every HTML file works offline on its own.
 with open(os.path.join(HERE, "assets", "willness-logo.png"), "rb") as _fh:
     LOGO_SRC = "data:image/png;base64," + base64.b64encode(_fh.read()).decode("ascii")
@@ -58,7 +62,7 @@ section, details.week { scroll-margin-top:72px; }
 .topnav .spacer { flex:1; }
 main { max-width: 980px; margin: 0 auto; padding: 22px 18px 60px; }
 .card { background:var(--paper); border-radius:18px; padding:26px 24px; margin:0 0 26px; box-shadow:0 2px 0 var(--line), 0 10px 30px rgba(0,0,0,.05); }
-.stats { display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin:-70px 18px 26px; position:relative; }
+.stats { display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin:28px 18px 26px; position:relative; }
 .stat { background:#fff; border-radius:16px; padding:16px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,.08); }
 .stat b { display:block; font-family:'Fraunces', Georgia, serif; font-size:2rem; color:var(--main); }
 .stat span { color:var(--soft); font-weight:700; font-size:.9rem; }
@@ -120,7 +124,7 @@ ul.groc li.gl .field { flex:1; }
 .print-foot { display:none; }
 .foot { text-align:center; color:var(--soft); font-size:.9rem; margin-top:30px; }
 .noprint { }
-@media (max-width: 640px) { .stats { grid-template-columns:1fr; margin-top:-50px; } .grid2 { grid-template-columns:1fr; } }
+@media (max-width: 640px) { .stats { grid-template-columns:1fr; margin-top:20px; } .grid2 { grid-template-columns:1fr; } }
 
 @media print {
   @page { size: A4; margin: 12mm; }
@@ -434,7 +438,6 @@ def area(id_, placeholder=""):
 def cover(ed, key):
     return f"""
 <header class="hero" style="--main:{ed['main']};--tint:{ed['tint']}">
-  <div class="kicker">WILLNESS · PRINTABLE · FILLABLE · A4 · BROWSER</div>
   <div class="logo-plate"><img src="{LOGO_SRC}" alt="Willness 2027"></div>
   <span class="badge">{esc(ed['title'])}</span>
   <div>{dumbbell_svg('#fff')}</div>
@@ -445,7 +448,7 @@ def cover(ed, key):
 
 def stats_block():
     return """
-<div class="stats">
+<div class="stats" id="progress-top">
   <div class="stat"><b id="st-sessions">0 / 0</b><span>gym sessions ticked</span>
     <div class="bar"><i id="st-bar"></i></div></div>
   <div class="stat"><b id="st-preps">0</b><span>meals prepped</span></div>
@@ -645,7 +648,7 @@ def page(key, sync_url=None):
            f'<span class="spacer"></span>'
            f'<button id="print-btn" type="button">Print / Save PDF</button>'
            f'<button id="reset-btn" type="button">Reset my ticks</button></nav>')
-    css_vars = f":root{{--main:{main};--tint:{ed['tint']};}}\n"
+    css_vars = f":root{{--main:{main};--tint:{ed['tint']};--cur:{dumbbell_cursor(main)};}}\n"
     notes = ('<section class="card section-break"><h2>Notes</h2><div class="note-dots" '
              'style="min-height:520px"></div></section>'
              '<section class="card section-break"><h2>Ideas and reflections</h2><div class="note-dots" '
@@ -657,11 +660,11 @@ def page(key, sync_url=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="{LOGO_SRC}">
 <title>Willness · Fit Planner 2027 · {esc(ed['title'])}</title>
-<style>{css_vars}{CSS}</style>
+<style>{css_vars}{CSS}{FX_CSS}</style>
 </head>
 <body data-key="fit-planner-{key}" data-sync="{sync_url or ''}" style="--main:{main};--tint:{ed['tint']}">
-{cover(ed, key)}
 {nav}
+{cover(ed, key)}
 <main>
   {stats_block()}
   {how_to()}
@@ -680,6 +683,7 @@ def page(key, sync_url=None):
 </main>
 <div class="print-foot">Willness · Fit Planner 2027 · {esc(ed['title'])}</div>
 <script>{JS}</script>
+<script>{FX_JS}</script>
 </body>
 </html>
 """

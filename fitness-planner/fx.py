@@ -1,0 +1,265 @@
+"""Interactive layer for the planner pages: animated cover, dumbbell cursor,
+tick celebrations and the missed-goal alert with context quotes.
+Pure CSS/JS strings, used by build_html.py. Print output hides all of it."""
+import urllib.parse
+
+
+def dumbbell_cursor(main):
+    """Small dumbbell cursor in the edition colour (SVG data URI)."""
+    svg = ("<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'>"
+           f"<rect x='9' y='11' width='8' height='4' rx='1' fill='{main}' stroke='#2b2b2b' stroke-width='1'/>"
+           f"<rect x='3' y='7' width='6' height='12' rx='2.5' fill='{main}' stroke='#2b2b2b' stroke-width='1.2'/>"
+           f"<rect x='17' y='7' width='6' height='12' rx='2.5' fill='{main}' stroke='#2b2b2b' stroke-width='1.2'/>"
+           "</svg>")
+    return "url(\"data:image/svg+xml," + urllib.parse.quote(svg, safe="=:/'") + "\")"
+
+
+FX_CSS = """
+/* ---- cursor: dumbbell everywhere on the planner ---- */
+@media screen and (pointer:fine) {
+  html, body, a, button, label, select, summary, input, textarea { cursor: var(--cur) 13 13, pointer; }
+}
+/* ---- cover: full-screen first page with an animated aura ---- */
+@media screen {
+  .hero { min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center;
+    padding:72px 24px 96px; isolation:isolate; background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.18), transparent 55%), var(--main); }
+  .hero .aura { position:absolute; inset:-20%; z-index:-1; pointer-events:none; }
+  .hero .aura i { position:absolute; border-radius:50%; filter: blur(36px); opacity:.55; background: radial-gradient(circle, rgba(255,255,255,.55), rgba(255,255,255,0) 70%); }
+  .hero .aura i:nth-child(1){ width:46vmax; height:46vmax; left:-8%; top:-10%; animation: drift1 16s ease-in-out infinite alternate; }
+  .hero .aura i:nth-child(2){ width:36vmax; height:36vmax; right:-6%; top:20%; animation: drift2 19s ease-in-out infinite alternate; }
+  .hero .aura i:nth-child(3){ width:30vmax; height:30vmax; left:30%; bottom:-14%; animation: drift3 14s ease-in-out infinite alternate; }
+  .hero .sparks { position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+  .hero .sparks span { position:absolute; bottom:-12px; width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.85); animation: rise linear infinite; }
+  .hero .logo-plate { animation: bob 6s ease-in-out infinite; }
+  .hero svg { animation: swing 5s ease-in-out infinite; transform-origin:50% 50%; }
+  .hero .badge { animation: glow 3.2s ease-in-out infinite; }
+  .hero .quote { animation: fadeUp 1.1s ease-out both; }
+  .scroll-cue { position:absolute; bottom:26px; left:50%; transform:translateX(-50%); color:#fff; font-weight:800; text-decoration:none;
+    padding:8px 16px; border-radius:999px; background:rgba(255,255,255,.14); border:2px solid rgba(255,255,255,.5); transition: background .2s, transform .2s; }
+  .scroll-cue:hover { background:rgba(255,255,255,.3); transform:translateX(-50%) translateY(-2px); }
+  .scroll-cue:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+  .scroll-cue span { display:inline-block; animation: nudge 1.6s ease-in-out infinite; }
+}
+@keyframes drift1 { to { transform: translate(8vmax, 6vmax) scale(1.12); } }
+@keyframes drift2 { to { transform: translate(-7vmax, -4vmax) scale(.9); } }
+@keyframes drift3 { to { transform: translate(-5vmax, -6vmax) scale(1.08); } }
+@keyframes rise { 0% { transform: translateY(0) scale(.6); opacity:0; } 15% { opacity:.9; } 100% { transform: translateY(-110vh) scale(1.1); opacity:0; } }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes swing { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes glow { 0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,.0); } 50% { box-shadow: 0 0 26px 4px rgba(255,255,255,.55); } }
+@keyframes fadeUp { from { opacity:0; transform: translateY(14px); } to { opacity:1; transform:none; } }
+@keyframes nudge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+/* ---- aura that follows the cursor ---- */
+.aura-dot { position:fixed; left:0; top:0; width:260px; height:260px; margin:-130px 0 0 -130px; border-radius:50%; pointer-events:none;
+  background: radial-gradient(circle, var(--main) 0%, transparent 65%); opacity:.22; z-index:0; filter: blur(14px); will-change: transform; }
+
+/* ---- buttons, links and boxes: clear hover, press and focus states ---- */
+.topnav a, .topnav button, .topnav select { transition: background .18s ease, color .18s ease, transform .12s ease, box-shadow .18s ease; }
+.topnav a:hover { background: var(--tint); transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,.08); }
+.topnav button:hover, .topnav select:hover { background: var(--main); color:#fff; transform: translateY(-1px); box-shadow: 0 6px 14px rgba(0,0,0,.14); }
+.topnav button:active, .topnav select:active, .topnav a:active { transform: scale(.97); }
+.topnav a:focus-visible, .topnav button:focus-visible, .topnav select:focus-visible, summary:focus-visible, .scroll-cue:focus-visible {
+  outline:3px solid var(--main); outline-offset:3px; }
+summary { transition: background .18s ease, color .18s ease; border-radius:10px; }
+summary:hover { background: var(--tint); }
+.tk .box { transition: transform .14s ease, box-shadow .18s ease, background .18s ease; }
+.tk:hover .box { box-shadow: 0 0 0 4px var(--tint); background: var(--tint); transform: scale(1.1) rotate(-3deg); }
+.tk:active .box { transform: scale(.9); }
+.tk input:checked + .box { animation: pulse .35s ease-out; }
+input.field, textarea.field, select { transition: border-color .18s ease, box-shadow .18s ease; }
+input.field:hover, textarea.field:hover { border-color: var(--main); }
+input.field:focus, textarea.field:focus { outline:none; border-color: var(--main); box-shadow: 0 0 0 4px var(--tint); }
+.card, .stat, .recipe { transition: transform .25s ease, box-shadow .25s ease; }
+@media (hover:hover) and (prefers-reduced-motion: no-preference) {
+  .stat:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(0,0,0,.12); }
+  .recipe:hover { transform: translateY(-2px); }
+}
+@keyframes pulse { 0% { transform: scale(.8); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+/* ---- tick celebration ---- */
+.pop { position:fixed; z-index:60; pointer-events:none; font-weight:900; font-size:1.05rem; color:var(--main); white-space:nowrap;
+  text-shadow:0 2px 0 #fff, 0 0 12px rgba(255,255,255,.9); transform:translate(-50%,-50%); animation: popup 1.1s ease-out forwards; }
+@keyframes popup { 0% { opacity:0; transform:translate(-50%,-30%) scale(.5); } 18% { opacity:1; transform:translate(-50%,-70%) scale(1.15); }
+  100% { opacity:0; transform:translate(-50%,-190%) scale(1); } }
+.confetti { position:fixed; z-index:59; width:9px; height:9px; border-radius:2px; pointer-events:none; animation: burst .9s ease-out forwards; }
+@keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity:0; } }
+
+/* ---- missed goal: red flash, sad face, motivational quote ---- */
+.miss-flash { position:fixed; inset:0; z-index:58; pointer-events:none; background: radial-gradient(circle at center, rgba(198,40,40,0) 30%, rgba(198,40,40,.42) 100%); animation: flash 1s ease-out forwards; }
+@keyframes flash { 0% { opacity:0; } 15% { opacity:1; } 100% { opacity:0; } }
+.shake { animation: shake .5s ease-in-out; }
+@keyframes shake { 0%,100% { transform:translateX(0); } 20% { transform:translateX(-7px); } 40% { transform:translateX(7px); } 60% { transform:translateX(-5px); } 80% { transform:translateX(4px); } }
+.sad-toast { position:fixed; right:18px; bottom:18px; z-index:61; max-width:360px; display:flex; gap:14px; align-items:center;
+  background:#c62828; color:#fff; border-radius:20px; padding:16px 18px; box-shadow:0 14px 34px rgba(120,0,0,.35); animation: slideIn .45s cubic-bezier(.2,.9,.3,1.2) both; }
+.sad-toast p { margin:0; font-weight:700; line-height:1.4; }
+.sad-toast .sad-face { flex:none; animation: sway 1.4s ease-in-out 2; transform-origin:50% 90%; }
+.sad-toast button { margin-left:auto; align-self:flex-start; background:rgba(255,255,255,.2); color:#fff; border:2px solid rgba(255,255,255,.6); border-radius:999px; width:30px; height:30px; font-weight:900; cursor:pointer; flex:none; transition: background .18s ease, transform .12s ease; }
+.sad-toast button:hover { background:rgba(255,255,255,.38); }
+.sad-toast button:active { transform: scale(.92); }
+.sad-toast button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+@keyframes slideIn { from { transform: translateY(30px) scale(.96); opacity:0; } to { transform:none; opacity:1; } }
+@keyframes sway { 0%,100% { transform: rotate(0deg); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .shake, .miss-flash, .confetti, .pop, .aura-dot, .sad-toast .sad-face { animation:none !important; }
+  .hero .aura, .hero .sparks, .scroll-cue span { display:none; }
+  .hero .logo-plate, .hero svg, .hero .badge, .hero .quote { animation:none !important; }
+}
+@media print {
+  .aura-dot, .sparks, .aura, .pop, .confetti, .miss-flash, .sad-toast, .scroll-cue { display:none !important; }
+  html, body, a, button, label, select, summary, input, textarea { cursor: default !important; }
+}
+"""
+
+FX_JS = r"""
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(pointer: fine)').matches;
+
+  // sparks rising behind the cover
+  var hero = document.querySelector('.hero');
+  if (hero && !reduce) {
+    var box = document.createElement('div'); box.className = 'sparks'; box.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 18; i++) {
+      var s = document.createElement('span');
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.animationDuration = (9 + Math.random() * 10) + 's';
+      s.style.animationDelay = (-Math.random() * 12) + 's';
+      s.style.width = s.style.height = (4 + Math.random() * 8) + 'px';
+      box.appendChild(s);
+    }
+    hero.insertBefore(box, hero.firstChild);
+  }
+  if (hero) {
+    var aura = document.createElement('div'); aura.className = 'aura'; aura.setAttribute('aria-hidden', 'true');
+    aura.innerHTML = '<i></i><i></i><i></i>';
+    hero.insertBefore(aura, hero.firstChild);
+    var cue = document.createElement('a'); cue.className = 'scroll-cue'; cue.href = '#progress-top';
+    cue.innerHTML = 'Start planning <span aria-hidden="true">↓</span>';
+    hero.appendChild(cue);
+  }
+
+  // aura that follows the cursor
+  if (fine && !reduce) {
+    var dot = document.createElement('div'); dot.className = 'aura-dot'; dot.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(dot);
+    var tx = -999, ty = -999, x = -999, y = -999;
+    document.addEventListener('pointermove', function (e) { tx = e.clientX; ty = e.clientY; }, { passive: true });
+    (function loop(){
+      x += (tx - x) * 0.18; y += (ty - y) * 0.18;
+      dot.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  var QUOTES = {
+    workout: [
+      'A missed session is information, not failure. Lace up tomorrow.',
+      'Progress comes from the days you come back, not the days you never miss.',
+      'Rest is part of training. Start again when you are ready.'
+    ],
+    meal: [
+      'One skipped prep day is fixed by one good plate. Cook it tomorrow.',
+      'Nobody preps perfectly every week. Keep the next box ticked.',
+      'Simple food, eaten regularly, beats a perfect plan you never start.'
+    ],
+    habit: [
+      'Missed water or sleep today? Tomorrow’s glass counts just as much.',
+      'Small misses are normal. What matters is the next small win.',
+      'One off day does not undo a good week.'
+    ],
+    plan: [
+      'A month that did not go to plan is still a month of data. Reset and go again.',
+      'Look at what you learned, then choose one goal for next month.',
+      'The review is the win. Now pick one thing to change.'
+    ],
+    recipe: [
+      'Not every recipe fits. Swap it for one you will enjoy.',
+      'Taste is part of the plan. Find the meals you love and repeat them.'
+    ],
+    general: [
+      'Missed today? Come back tomorrow. That is the whole plan.'
+    ]
+  };
+  var CELEBRATE = {
+    workout: ['Session done. Strong work!', 'Another one in the books.', 'Your future self says thanks.'],
+    meal: ['Prepped. Future you is fed!', 'Plate ready. Nice one.', 'Meal prep, locked in.'],
+    habit: ['Habit ticked. Keep going!', 'Small win, big habit.', 'Look at you go.'],
+    plan: ['Plan kept. Brilliant!', 'Consistency wins.'],
+    recipe: ['Tried it. Add it to your favourites?', 'New recipe, new flavour.'],
+    general: ['Nice work!']
+  };
+  var COLOURS = ['#ffd54a', '#ffffff', '#ff8a65', '#81c784', '#64b5f6'];
+
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+  function ctxOf(kind, el) {
+    if (el.closest('.recipe')) return 'recipe';
+    if (kind === 'done' || kind === 'missed') return 'workout';
+    if (kind === 'prep' || kind === 'prepmiss' || kind === 'grocery') return 'meal';
+    if (kind === 'habit' || kind === 'habitmiss') return 'habit';
+    if (kind === 'kept' || kind === 'missedplan') return 'plan';
+    if (kind === 'skip' || kind === 'tried') return 'recipe';
+    return 'general';
+  }
+
+  function celebrate(label, ctx) {
+    var r = label.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (!reduce) {
+      for (var i = 0; i < 16; i++) {
+        var c = document.createElement('i');
+        c.className = 'confetti';
+        var ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 70;
+        c.style.left = cx + 'px'; c.style.top = cy + 'px';
+        c.style.background = pick(COLOURS);
+        c.style.setProperty('--dx', (Math.cos(ang) * dist) + 'px');
+        c.style.setProperty('--dy', (Math.sin(ang) * dist - 30) + 'px');
+        c.style.setProperty('--r', (Math.random() * 540 - 270) + 'deg');
+        document.body.appendChild(c);
+        setTimeout(function (el) { el.remove(); }, 1000, c);
+      }
+    }
+    var p = document.createElement('div');
+    p.className = 'pop'; p.setAttribute('role', 'status');
+    p.style.left = cx + 'px'; p.style.top = (cy - 10) + 'px';
+    p.textContent = pick(CELEBRATE[ctx] || CELEBRATE.general);
+    document.body.appendChild(p);
+    setTimeout(function () { p.remove(); }, 1150);
+  }
+
+  var SAD_FACE = '<svg class="sad-face" width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">' +
+    '<circle cx="32" cy="32" r="28" fill="#fff"/>' +
+    '<circle cx="23" cy="27" r="3.4" fill="#c62828"/><circle cx="41" cy="27" r="3.4" fill="#c62828"/>' +
+    '<path d="M20 46 Q32 36 44 46" stroke="#c62828" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+    '<path d="M18 22 l8 -3 M46 22 l-8 -3" stroke="#c62828" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<path d="M44 33 q3 6 0 9 q-3 -3 0 -9z" fill="#64b5f6"/></svg>';
+
+  var toastTimer = null;
+  function sad(label, ctx) {
+    if (!reduce) {
+      var f = document.createElement('div'); f.className = 'miss-flash'; f.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(f); setTimeout(function () { f.remove(); }, 1050);
+      var host = label.closest('.card, .recipe, tr, li, details') || label;
+      host.classList.remove('shake'); void host.offsetWidth; host.classList.add('shake');
+    }
+    var old = document.querySelector('.sad-toast'); if (old) old.remove();
+    clearTimeout(toastTimer);
+    var t = document.createElement('div'); t.className = 'sad-toast'; t.setAttribute('role', 'status');
+    t.innerHTML = SAD_FACE + '<p></p><button type="button" aria-label="Close message">×</button>';
+    t.querySelector('p').textContent = pick(QUOTES[ctx] || QUOTES.general);
+    t.querySelector('button').addEventListener('click', function () { t.remove(); });
+    document.body.appendChild(t);
+    toastTimer = setTimeout(function () { t.remove(); }, 7000);
+  }
+
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (!(el instanceof HTMLInputElement) || el.type !== 'checkbox') return;
+    var label = el.closest('label.tk');
+    if (!label) return;
+    var ctx = ctxOf(el.dataset.kind || '', el);
+    if (!el.checked) return;
+    if (label.classList.contains('cross')) sad(label, ctx); else celebrate(label, ctx);
+  });
+})();
+"""
