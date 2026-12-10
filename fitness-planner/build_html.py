@@ -21,7 +21,7 @@ esc = html.escape
 
 import sys as _sys
 _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fx import FX_CSS, FX_JS, dumbbell_cursor  # noqa: E402
+from fx import FX_CSS, FX_JS, PREMIUM_CSS, dumbbell_cursor  # noqa: E402
 
 # Logo embedded as a data URI so every HTML file works offline on its own.
 with open(os.path.join(HERE, "assets", "willness-logo.png"), "rb") as _fh:
@@ -672,7 +672,7 @@ def page(key, sync_url=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="{LOGO_SRC}">
 <title>Willness · Fit Planner 2027 · {esc(ed['title'])}</title>
-<style>{css_vars}{CSS}{FX_CSS}</style>
+<style>{css_vars}{CSS}{FX_CSS}{PREMIUM_CSS}</style>
 </head>
 <body data-key="fit-planner-{key}" data-sync="{sync_url or ''}" style="--main:{main};--tint:{ed['tint']}">
 {nav}
