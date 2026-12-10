@@ -1,0 +1,6 @@
+.venv/
+data/
+__pycache__/
+.env*
+.vercel/
+test_app.py
