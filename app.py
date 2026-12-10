@@ -262,6 +262,20 @@ def verify_licence(edition, licence_key):
 
 # ---------- pages ----------
 
+DEFAULT_STORE_URL = "https://willness2027.gumroad.com/l/vuxxc"
+
+
+def buy_links():
+    """Gumroad checkout links. Set GUMROAD_URL_<EDITION> per single-edition product; the bundle URL is the default."""
+    bundle = os.environ.get("GUMROAD_URL_BUNDLE", DEFAULT_STORE_URL)
+    return {
+        "bundle": bundle,
+        "vegetarian": os.environ.get("GUMROAD_URL_VEGETARIAN", bundle),
+        "vegan": os.environ.get("GUMROAD_URL_VEGAN", bundle),
+        "meat": os.environ.get("GUMROAD_URL_MEAT", bundle),
+    }
+
+
 @app.route("/")
 def index():
     if current_user():
@@ -273,7 +287,7 @@ def index():
 def member_app():
     if current_user() is None:
         return redirect(url_for("index"))
-    return ui.app_html()
+    return ui.app_html(buy_links())
 
 
 @app.route("/planner/<edition>")

@@ -271,6 +271,7 @@ APP_BODY = """
       <p class="lead">Open an edition to tick workouts, prep meals and write notes. Everything saves to your account.</p></div>
   </section>
   <div class="grid" id="list"><div class="card empty rise" style="--d:.1s"><p class="muted">Loading your planners…</p></div></div>
+  <div class="grid" id="buy" style="margin-top:clamp(18px,2.2vw,30px)"></div>
   <div class="split" style="margin-top:clamp(18px,2.2vw,30px)">
     <section class="card tilt rise" style="--d:.2s">
       <div class="shine"></div>
@@ -328,6 +329,7 @@ async function load(){
  const list=document.getElementById('list');
  if(!me.editions.length){
    list.innerHTML='<div class="card empty tilt rise" style="--d:.1s;grid-column:1/-1"><div class="shine"></div><div class="eyebrow">Nothing unlocked yet</div><h2 style="margin-top:10px">Add your first edition</h2><p class="lead" style="margin:12px auto 0;max-width:520px">Paste your licence key below. It takes a few seconds.</p></div>';
+   renderBuy(me);
    return;}
  list.innerHTML=me.editions.map(function(k,i){const e=EDITIONS[k];if(!e)return '';
    const acts=k==='bundle'
@@ -401,8 +403,31 @@ def reset_html():
     return _page("Reset password · Willness", RESET_BODY, extra_css=APP_EXTRA, scripts=RESET_JS)
 
 
-def app_html():
-    return _page("My planners · Willness", APP_BODY, extra_css=APP_EXTRA, scripts=APP_JS)
+import json as _json
+BUY_JS = """
+function renderBuy(me){
+ const box=document.getElementById('buy'); const L=BUY_LINKS;
+ if(me.editions.indexOf('bundle')>=0){box.innerHTML='';return;}
+ const cards=['<a class="card tilt ed v-gold rise" href="'+L.bundle+'" style="--d:.1s"><div class="shine"></div>'+
+   '<div class="big" aria-hidden="true">&#9733;</div><div><div class="tag">Best value</div><h2>All-in-One Bundle</h2>'+
+   '<p>All three planners in one purchase. Plan mixed weeks, switch diets any time.</p></div>'+
+   '<div class="acts"><span class="btn dark">Buy the bundle &rarr;</span></div></a>'];
+ [['vegetarian','Vegetarian Edition','v-green','Eggs, dairy, legumes and tofu.'],
+  ['vegan','Vegan Edition','v-orange','Plant-based meals built on pulses and greens.'],
+  ['meat','Meat Lovers Edition','v-red','High-protein chicken, beef, fish and eggs.']].forEach(function(e,i){
+   if(me.editions.indexOf(e[0])>=0) return;
+   cards.push('<a class="card tilt ed '+e[2]+' rise" href="'+L[e[0]]+'" style="--d:'+(0.2+i*0.1).toFixed(1)+'s"><div class="shine"></div>'+
+     '<div><div class="tag">Single edition</div><h2>'+e[1]+'</h2><p>'+e[3]+'</p></div>'+
+     '<div class="acts"><span class="btn dark">Buy this edition &rarr;</span></div></a>');});
+ box.innerHTML='<div style="grid-column:1/-1" class="eyebrow">Get more planners</div>'+cards.join('');
+ TILT_INIT();
+}
+"""
+
+def app_html(buy_links):
+    script = "const BUY_LINKS=" + _json.dumps(buy_links) + ";" + BUY_JS + APP_JS.replace(
+        " TILT_INIT();\n}", " TILT_INIT();\n renderBuy(me);\n}", 1)
+    return _page("My planners · Willness", APP_BODY, extra_css=APP_EXTRA, scripts=script)
 
 
 FINDER_CSS = """
